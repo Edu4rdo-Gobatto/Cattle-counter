@@ -25,6 +25,8 @@ data/datasets/
 data/pseudo/
 data/input/
 data/output/
+temp/
+reports/
 
 # Cache de detecções e imagens de validação (regeneráveis; CSVs e
 # ground_truth.json são mantidos por serem evidência dos experimentos)
@@ -41,6 +43,10 @@ runs/
 *.avi
 *.mov
 *.mkv
+
+# Interface web (uploads temporários e relatórios gerados)
+temp/
+reports/
 
 # Configurações de IDE e editores
 .vscode/

@@ -45,22 +45,25 @@ Os módulos estão **na raiz** do projeto:
 | `detector.py` | `CattleDetector`: YOLO → `sv.Detections`, filtro por classe, threads da CPU |
 | `tracker.py` | `CattleTracker`: wrapper do `sv.ByteTrack` |
 | `counter.py` | `CattleCounter`: contagem ativa + IDs únicos com filtro de persistência + LineZone opcional |
-| `main.py` | Orquestra o pipeline, desenha o HUD e grava o vídeo anotado (`argparse`: `--input --output --model --enable-linezone --show --slicing --conf --iou --imgsz --track-act --min-match --streak-tol`) |
+| `main.py` | CLI fino: parse de argumentos e resumo no terminal; delega o laço a `pipeline.py` (flags: `--input --output --model --enable-linezone --show --slicing --conf --iou --imgsz --track-act --min-match --streak-tol --end-frame`) |
+| `pipeline.py` | Núcleo compartilhado CLI/web: `stream_pipeline` (detecção → tracking → contagem → HUD → gravação), `draw_hud`, `PipelineParams/Result`, stride de frames |
+| `app.py` | Interface web (Streamlit): upload de vídeo, contagem ao vivo, relatório em PDF por quartis (`run_app.bat`/`run_app.sh`) |
+| `report.py` | Relatório em quartis (Q1–Q4): resumo, gráfico, thumbnails, CSV/JSON/PDF |
 | `validate.py` | Medição: `frames` (amostras p/ contagem manual), `report` (fragmentação por ID em CSV), `gt` (registra a referência manual) |
 | `tune.py` | Grid de parâmetros do ByteTrack sobre detecções cacheadas (não reroda o YOLO) |
-| `test_pipeline.py` | 14 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI, isolamento de cache, end-frame, borda 15f e regressão do tune) |
+| `test_pipeline.py` | 16 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI, isolamento de cache, end-frame, borda 15f, regressão do tune e quartis do relatório) |
 | `generate_test_video.py` | Gera um vídeo sintético (elipses sobre fundo verde) |
 | `run.bat` | Roda `main.py` com o vídeo passado como argumento ou escolhe um arquivo disponível, incluindo `gado.webm` |
 
 **Lógica de contagem (diferencial do projeto):** um `tracker_id` só entra no "TOTAL CONFIRMADO" depois de aparecer em `MIN_FRAMES_PERSISTENCE` (15) frames. Isso filtra falsos positivos (pedras, sombras) e torna a contagem imune a giros de 360° do drone, porque os mesmos IDs não são somados de novo. A LineZone (in/out) é opcional (`ENABLE_LINEZONE`) e serve para voos retilíneos em corredor.
 
-**Parâmetros principais (`config.py`):** `MODEL_WEIGHTS=models/yolo11ft.pt` (YOLOv11 especializado, 1 classe: `cow`), `CLASSES_OF_INTEREST=[0]`, `USE_SLICING=False` (`SLICE_SIZE=640`, `SLICE_OVERLAP=128`), `CONFIDENCE_THRESHOLD=0.15`, `IOU_THRESHOLD=0.60` (conf 0.15 calibrado em 18/11 contra a contagem humana), `TRACK_ACTIVATION_THRESHOLD=0.30`, `LOST_TRACK_BUFFER=45`, `MINIMUM_MATCHING_THRESHOLD=0.90` (0.70 era estrito demais — ver calibração de 04/11), `STREAK_GAP_TOLERANCE=0` (tolerância a frames ausentes na persistência, experimental), `STATIC_TRACK_MAX_SPREAD=10` / `STATIC_TRACK_MIN_FRAMES=100` (filtro de objeto fixo na tela, ver 18/11), `INFERENCE_IMAGE_SIZE=640`, `DEVICE="cpu"`, `CPU_NUM_THREADS` = metade de `os.cpu_count()`, `SHOW_WINDOW=False`. Para voltar ao COCO: `MODEL_WEIGHTS="yolov8n.pt"` e `CLASSES_OF_INTEREST=[18, 19]`.
+**Parâmetros principais (`config.py`):** `MODEL_WEIGHTS=models/yolo11ft.pt` (YOLOv11 especializado, 1 classe: `cow`), `CLASSES_OF_INTEREST=[0]`, `USE_SLICING=False` (`SLICE_SIZE=640`, `SLICE_OVERLAP=128`), `CONFIDENCE_THRESHOLD=0.15`, `IOU_THRESHOLD=0.60` (conf 0.15 calibrado em 18/11 contra a contagem humana), `TRACK_ACTIVATION_THRESHOLD=0.30`, `LOST_TRACK_BUFFER=45`, `MINIMUM_MATCHING_THRESHOLD=0.90` (0.70 era estrito demais — ver calibração de 04/11), `STREAK_GAP_TOLERANCE=0` (tolerância a frames ausentes na persistência, experimental), `STATIC_TRACK_MAX_SPREAD=10` / `STATIC_TRACK_MIN_FRAMES=100` (filtro de objeto fixo na tela, ver 18/11), `INFERENCE_IMAGE_SIZE=640`, `DEVICE` automático (`cuda` → `mps` → `cpu`), `CPU_NUM_THREADS` = metade de `os.cpu_count()`, `SHOW_WINDOW=False`, app web em `APP_PORT=8501` (`FAST_IMGSZ=416`, `FRAME_STRIDE_FAST=2`). Para voltar ao COCO: `MODEL_WEIGHTS="yolov8n.pt"` e `CLASSES_OF_INTEREST=[18, 19]`.
 
 ### Estado atualizado (27/11/2026)
 
 * Vídeo de desenvolvimento: `gado.webm`, 644 frames decodificados. `video-gado.mp4` não está mais no checkout.
 * Referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47, total 100 em `[0:644]`; `video-1.mp4` 27→13, 121→12, 438→12, total 20 em `[0:468]`.
-* Testes atuais: 14/14 passaram.
+* Testes atuais: 16/16 passaram.
 * Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20.
 * Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90 (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%). Não adotar.
 * Fine-tune A+B (`models/best_ab.pt`, Colab T4, 30 épocas): P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 no teste; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38, erro +29% (igual à base); `video-1.mp4` 8 / 32 / 4,00, erro −60% (pior que a base). Não adotar; pseudo-rótulos recuperaram o vídeo frente ao A, sem superar a base.
@@ -118,7 +121,7 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * **Falso positivo sistêmico:** a marca d'água do TikTok é detectada e confirma (ID #38, 1 px de deslocamento em 339 frames). `counter.static_track_ids()` descarta IDs com centro variando ≤ 10 px em ≥ 100 frames. Resultado final: **66 confirmados / erro −6% / frag 1,35** (`--end-frame 491`).
 * **`tune.py`:** usa `total_distinct` quando a execução cobre a mesma faixa da referência, senão avisa e usa o pico; ganhou `--end-frame`; coluna nova `est` (descartados) e CSV com o `conf` no nome.
 * **Vídeo denso (`gado.webm`, 644 frames):** `conf 0,15` → **132 confirmados / 181 IDs / frag 1,37** (antes 128 / 182 / 1,42); nenhum objeto fixo descartado. O ganho do limiar baixo é do vídeo oblíquo, onde o animal é pequeno.
-* **Testes:** 14/14 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache por modelo; T10 cobre end-frame, borda 15f e regressão do tune).
+* **Testes:** 16/16 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache; T10 cobre end-frame, borda 15f e regressão do tune; `TestReportQuartiles` cobre os quartis).
 
 ### Já resolvido (commit `ffd5699` e ajustes seguintes)
 * ~~`CLASSES_OF_INTEREST = [18, 19]`~~ (histórico COCO): agora `[0]` com o modelo especializado.

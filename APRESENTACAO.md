@@ -77,7 +77,7 @@ Abre a janela com o tracking ao vivo. Controles: **[ESPAÇO]** pausa, **[F]** te
 **Passo a passo manual:**
 ```powershell
 .venv\Scripts\activate                                                # 1. ativa o ambiente Python
-python -m unittest test_pipeline -v                                   # 2. testes automáticos (14 testes)
+python -m unittest test_pipeline -v                                   # 2. testes automáticos (16 testes)
 python main.py --input gado.webm --output resultado.mp4 --show        # 3. processa e exibe
 ```
 
@@ -87,7 +87,9 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 ### Arquivos do projeto
 | Arquivo | Para que serve |
 | :--- | :--- |
-| [main.py](main.py) | Ponto de entrada: laço principal, HUD e gravação |
+| [main.py](main.py) | Ponto de entrada CLI: argumentos e resumo (laço em `pipeline.py`) |
+| [pipeline.py](pipeline.py) | Núcleo compartilhado: detecção → tracking → contagem → HUD → gravação |
+| [app.py](app.py) | Interface web (Streamlit): upload, contagem ao vivo e PDF por quartis |
 | [config.py](config.py) | Todos os parâmetros ajustáveis |
 | [detector.py](detector.py) | Identificação com YOLO |
 | [tracker.py](tracker.py) | Rastreamento com ByteTrack |
@@ -106,7 +108,7 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 
 | Teste | Resultado |
 | :--- | :--- |
-| Testes automáticos | **14 de 14 passaram** |
+| Testes automáticos | **16 de 16 passaram** |
 | Modelo especializado `yolo11ft.pt` (YOLOv11, transfer learning) | ~8x mais detecções que o `yolov8n` no vídeo denso |
 | `gado.webm` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **129 confirmados / 184 IDs / frag 1,43**, contra 100 distintos na referência humana: erro **+29%**; 19,7 detecções/frame |
 | `video-1.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **15 confirmados / 26 IDs / frag 1,73**, contra 20 distintos: erro **−25%**; pico tracker 5 |
@@ -154,7 +156,7 @@ Criamos um medidor (`validate.py report`): ele roda o rastreamento e conta, para
 IoU (*Intersection over Union*) mede quanto duas caixas se sobrepõem. O NMS (*Non-Maximum Suppression*) usa o IoU para apagar caixas duplicadas sobre o mesmo animal e deixar só a de maior confiança.
 
 **"Como vocês garantem que o código funciona?"**
-Com testes automáticos em [test_pipeline.py](test_pipeline.py): persistência (só conta após 15 quadros), reset da persistência quando o ID some, ruído (2 quadros não conta), giro de 360° (3 animais por 50 quadros = 3, não 150), objeto fixo na tela (marca d'água sai do total), HUD, SAHI, isolamento do cache por modelo, corte `--end-frame`, borda de 15 frames e regressão do `tune.evaluate()`. Hoje são **14 testes, todos passando**.
+Com testes automáticos em [test_pipeline.py](test_pipeline.py): persistência (só conta após 15 quadros), reset da persistência quando o ID some, ruído (2 quadros não conta), giro de 360° (3 animais por 50 quadros = 3, não 150), objeto fixo na tela (marca d'água sai do total), HUD, SAHI, isolamento do cache por modelo, corte `--end-frame`, borda de 15 frames, regressão do `tune.evaluate()` e quartis do relatório. Hoje são **16 testes, todos passando**.
 
 **"Por que separar em vários arquivos?"**
 Cada arquivo tem uma responsabilidade. Para trocar o modelo, mexemos só no detector. Para trocar a regra de contagem, só no counter. Isso facilita testar, manter e evoluir o código.

@@ -147,6 +147,22 @@ WINDOW_NAME = "Contador Aereo de Bovinos"
 # Altura inicial da janela em pixels (a janela pode ser redimensionada ou maximizada)
 WINDOW_HEIGHT = 900
 
+# Interface web (app.py, Streamlit).
+APP_PORT = 8501
+APP_MAX_UPLOAD_MB = 500
+APP_PREVIEW_WIDTH = 720
+TEMP_DIR = BASE_DIR / "temp"
+REPORTS_DIR = BASE_DIR / "reports"
+
+# Modo rápido da interface: imgsz menor + stride > 1.
+FAST_IMGSZ = 416
+FRAME_STRIDE_PRECISE = 1
+FRAME_STRIDE_FAST = 2
+
+# Relatório final em quartis temporais (Q1-Q4).
+QUARTILES = 4
+REPORT_THUMB_WIDTH = 480
+
 # Treinamento e fine-tuning (docs/PLANO-TREINAMENTO.md).
 # Todos os parâmetros do `train.py` e do `pseudo_label.py` ficam aqui (regra 6:
 # caminhos e parâmetros só no config.py). Nada de fine-tuning muda o pipeline

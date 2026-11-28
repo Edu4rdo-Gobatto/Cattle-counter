@@ -40,6 +40,7 @@ Legenda de prioridade:
 - [x] **Dataset sem API key.** `Francesco/aerial-cows` (CC BY 4.0, 1084/299/340) baixado e convertido para YOLO.
 - [x] **Linha base e fine-tune A.** Avaliados no split test público. A teve mAP50 maior, mas erro −100% no vídeo, então o modelo padrão não mudou.
 - [x] **A+B treinado no Colab (T4, 30 épocas) e avaliado.** `models/best_ab.pt` (19 MB): teste P 0,731/R 0,613/mAP50 0,637; `gado.webm` 129/178/1,38 +29% (igual à base); `video-1.mp4` 8/32/4,00 −60% (pior que a base). Decisão Etapa 5: manter `yolo11ft.pt`.
+- [x] **App web + núcleo compartilhado (28/11, reconciliado).** `pipeline.py` (laço + HUD), `main.py` virou CLI fino (reexporta `draw_hud`, flags intactas), `app.py` (Streamlit) + `report.py` (quartis Q1–Q4, PDF/CSV/JSON). Suíte 16/16 OK (2 testes novos de quartis).
 
 ## P0: credibilidade
 

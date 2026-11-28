@@ -107,6 +107,21 @@ class TestTuneEvaluateRegression(unittest.TestCase):
         self.assertAlmostEqual(result["frag"], 1.0)
 
 
+class TestReportQuartiles(unittest.TestCase):
+    def test_quartiles_split_new_confirmed(self):
+        from report import build_quartiles
+        history = [{"frame": i + 1, "active": 2, "confirmed": i + 1} for i in range(8)]
+        quartis = build_quartiles(history, n=4)
+        self.assertEqual(len(quartis), 4)
+        self.assertEqual([q["novos_confirmados"] for q in quartis], [2, 2, 2, 2])
+        self.assertEqual(quartis[0]["frame_ini"], 1)
+        self.assertEqual(quartis[-1]["frame_fim"], 8)
+
+    def test_quartiles_empty_history(self):
+        from report import build_quartiles
+        self.assertEqual(build_quartiles([], n=4), [])
+
+
 class TestCattleSystem(unittest.TestCase):
 
     def setUp(self):
