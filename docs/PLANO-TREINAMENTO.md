@@ -116,6 +116,18 @@ Grid completo em `validation/tune_video-1_f0_468_c0.15.csv` (base: 0,70 → 12/4
 
 O treino A+B (30 épocas, T4, `freeze=10`) foi concluído no Colab: `models/best_ab.pt` (19 MB) e `validation/results-ab-training.png`. No `gado.webm`, A+B detecta 23,3/frame (pico tracker 40) e confirma 129 / 178 / 1,38 no matching 0,90 — mesmo erro da base (+29%), fragmentação marginalmente melhor (1,38 vs 1,43). No grid: 0,70 → 140/380/2,71/+40%; 0,80 → 140/231/1,65/+40%. Os pseudo-rótulos (só no treino) recuperaram o vídeo frente ao A (0/−100% → 129/+29%), mas não superaram a base. Avaliação em `validation/tune_gado_f0_644_c0.15_mbest_ab.csv` (cache `_mbest_ab`).
 
+### Avaliação em `video-3.mp4` (com referência humana)
+
+Vídeo 2160x3840 vertical, 282 frames a 30 FPS (9s, nadir denso). Mesmo protocolo (conf 0,15, IoU 0,60, matching 0,90, tol 0). Referência humana em `validation/ground_truth.json`: frames 40→84, 87→84, 252→85; total distinto 85 em [0:282].
+
+| Modelo | det/frame | Confirmados / IDs / frag | Pico tracker | Erro vs. 85 |
+|---|---|---|---|---|
+| `yolo11ft` (base) | 88,6 | 89 / 96 / 1,08 | 86 | +5% |
+| Fine-tune A (`best_a.pt`) | 6,9 | 5 / 8 / 1,60 | 3 | −94% |
+| Fine-tune A+B (`best_ab.pt`) | 38,0 | 47 / 55 / 1,17 | 32 | −45% |
+
+Grid completo em `validation/tune_video-3_f0_282_c0.15.csv` (base: 0,70 → 88/103/1,17/+4%; 0,80 → 88/97/1,10/+4%; 0,90 → 89/96/1,08/+5%), `validation/tune_video-3_f0_282_c0.15_mbest_a.csv` (A: 5/−94% nos três) e `validation/tune_video-3_f0_282_c0.15_mbest_ab.csv` (A+B: 0,70 → 39/65/1,67/−54%; 0,80 → 48/57/1,19/−44%; 0,90 → 47/55/1,17/−45%). A base descarta 2 IDs fixos na tela (brutos 91); A+B descarta 1. Frames de referência: `validation/video-3_f00040.png`, `f00087.png`, `f00252.png`. Melhor ponto da faixa da base (+5%, frag 1,08).
+
 Para A+B, foram gerados pseudo-rótulos de 22 frames de `gado.webm` com `PSEUDO_CONF=0.5`: 362 caixas em 20 frames não vazios. O treino A+B (30 épocas, GPU T4 no Colab, `freeze=10`, `patience=10`) foi concluído: `models/best_ab.pt` e `validation/results-ab-training.png`. No split test: P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 (base 0,061; A 0,652). Os pseudo-rótulos são usados apenas no treino; a avaliação continua no split test público e contra as referências humanas (`gado.webm` 100, `video-1.mp4` 20).
 
 Crédito do dataset: "aerial-cows from Roboflow 100 (Roboflow Universe), CC BY 4.0."

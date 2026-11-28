@@ -109,12 +109,13 @@ Os IDs caíram 43% e 59%: o mesmo animal deixou de ser contado 3 vezes. A contag
 
 ## 🎯 Contagem de referência e erro medido (histórico e estado atual)
 
-As medições abaixo de `video-gado.mp4` são históricas, pois o vídeo não está mais disponível. As referências atuais para desenvolvimento são `gado.webm` (total 100) e `video-1.mp4` (total 20).
+As medições abaixo de `video-gado.mp4` são históricas, pois o vídeo não está mais disponível. As referências atuais para desenvolvimento são `gado.webm` (total 100), `video-1.mp4` (total 20) e `video-3.mp4` (total 85).
 
 * Em `gado.webm`, a referência humana é 18 → 38, 67 → 12, 147 → 47 e total distinto estimado 100 em `[0:644]`.
 * Com `yolo11ft.pt`, conf 0,15 e matching 0,90, a contagem atual é 129 confirmados / 184 IDs / fragmentação 1,43, erro +29%.
 * Em `video-1.mp4`, a referência humana é 27 → 13, 121 → 12, 438 → 12 e total distinto 20 em `[0:468]`.
 * Com `yolo11ft.pt`, conf 0,15 e matching 0,90: 15 confirmados / 26 IDs / frag 1,73, erro −25%; `best_a.pt`: 2 / 8 / 4,00, erro −90%.
+* Em `video-3.mp4` (nadir denso, 282 frames), a referência é 40 → 84, 87 → 84, 252 → 85 e total distinto 85 em `[0:282]`: 89 confirmados / 96 IDs / frag 1,08, erro +5% (melhor ponto da faixa).
 
 Registro histórico do vídeo oblíquo:
 

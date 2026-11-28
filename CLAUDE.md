@@ -62,11 +62,11 @@ Os módulos estão **na raiz** do projeto:
 ### Estado atualizado (27/11/2026)
 
 * Vídeo de desenvolvimento: `gado.webm`, 644 frames decodificados. `video-gado.mp4` não está mais no checkout.
-* Referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47, total 100 em `[0:644]`; `video-1.mp4` 27→13, 121→12, 438→12, total 20 em `[0:468]`.
+* Referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47, total 100 em `[0:644]`; `video-1.mp4` 27→13, 121→12, 438→12, total 20 em `[0:468]`; `video-3.mp4` 40→84, 87→84, 252→85, total 85 em `[0:282]`.
 * Testes atuais: 16/16 passaram.
-* Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20.
-* Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90 (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%). Não adotar.
-* Fine-tune A+B (`models/best_ab.pt`, Colab T4, 30 épocas): P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 no teste; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38, erro +29% (igual à base); `video-1.mp4` 8 / 32 / 4,00, erro −60% (pior que a base). Não adotar; pseudo-rótulos recuperaram o vídeo frente ao A, sem superar a base.
+* Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20; `video-3.mp4` 89 / 96 / 1,08, erro +5% contra 85 (melhor ponto).
+* Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 det/frame, 0 confirmados (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%); `video-3.mp4` 5 / 8 / 1,60 (−94%). Não adotar.
+* Fine-tune A+B (`models/best_ab.pt`, Colab T4, 30 épocas): P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 no teste; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38, erro +29% (igual à base); `video-1.mp4` 8 / 32 / 4,00, erro −60%; `video-3.mp4` 47 / 55 / 1,17, erro −45% (pior que a base nos dois). Não adotar.
 * `config.MODEL_WEIGHTS` permanece em `models/yolo11ft.pt`. A decisão só muda se uma variante ganhar no teste público e no erro de contagem do vídeo.
 * Pseudo-rótulos A+B gerados de 22 frames: 362 caixas em 20 frames não vazios. Treino A+B concluído no Colab (T4, 30 épocas); pesos em `models/best_ab.pt`, curva em `validation/results-ab-training.png`.
 * `tune.py` e `validate.py` aceitam `--model`; os caches e relatórios de modelos alternativos têm sufixo próprio. A avaliação de `best_a.pt` está em `validation/tune_gado_f0_644_c0.15_mbest_a.csv` e seu cache tem `_mbest_a`. O cache sem sufixo continua sendo o da base.
@@ -133,9 +133,9 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * `run.bat` (Windows) e `run.sh` (Linux): aceitam um vídeo como argumento ou usam o primeiro arquivo disponível entre `input_video.mp4`, `video-gado.mp4`, `gado-teste.mp4` e `gado.webm`, sempre com `--show`.
 
 ### Pendências conhecidas
-1. **Treino A+B:** concluído e avaliado (Etapa 5: manter a base; +29%/−60% não vencem +29%/−25%).
-2. **Erro de contagem:** base com +29% (`gado.webm` 100) e −25% (`video-1.mp4` 20). O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
-3. **Generalização:** coletar a referência de um terceiro vídeo antes de apresentar a faixa como geral (hoje −25% a +29% em dois vídeos).
+1. **Treino A+B:** concluído e avaliado (Etapa 5: manter a base; +29%/−60%/−45% não vencem +29%/−25%/+5%).
+2. **Erro de contagem:** base com +29% (`gado.webm` 100), −25% (`video-1.mp4` 20) e +5% (`video-3.mp4` 85). O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
+3. **Generalização:** faixa com 3 pontos (`video-3.mp4` feito, total 85) — base −25% a +29%, melhor +5%. Suficiente para a apresentação; novos vídeos entram como folga.
 4. **Migrar o tracker** antes de atualizar a `supervision` para a 0.31+.
 5. `video-gado.mp4` não está no checkout; os resultados oblíquos antigos são históricos e não reproduzíveis neste momento.
 6. `saida.mp4` e `yolov8n.pt` na raiz são artefatos antigos, ignorados pelo git.

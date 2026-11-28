@@ -112,6 +112,7 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 | Modelo especializado `yolo11ft.pt` (YOLOv11, transfer learning) | ~8x mais detecções que o `yolov8n` no vídeo denso |
 | `gado.webm` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **129 confirmados / 184 IDs / frag 1,43**, contra 100 distintos na referência humana: erro **+29%**; 19,7 detecções/frame |
 | `video-1.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **15 confirmados / 26 IDs / frag 1,73**, contra 20 distintos: erro **−25%**; pico tracker 5 |
+| `video-3.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **89 confirmados / 96 IDs / frag 1,08**, contra 85 distintos: erro **+5%**; pico tracker 86 |
 | Fine-tune A (`best_a.pt`) no teste público | P 0,760 / R 0,607 / mAP50 0,652; no `gado.webm`, 3,0 detecções/frame e 0 confirmados no matching 0,90 (−100%); no `video-1.mp4`, 2 / 8 / 4,00 (−90%) |
 | Fine-tune A+B (`best_ab.pt`, Colab T4, 30 épocas) | P 0,731 / R 0,613 / mAP50 0,637; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38 (+29%, igual à base); `video-1.mp4` 3,8 det/frame, 8 / 32 / 4,00 (−60%, pior que a base) |
 | Decisão do modelo | `best_a.pt` não foi adotado (−100%/−90% nos vídeos); `best_ab.pt` recuperou o vídeo frente ao A (+29%/−60%) mas não superou a base, então `yolo11ft.pt` permanece padrão |
@@ -144,7 +145,7 @@ O COCO identifica os Nelore (gado branco) como `sheep` e, em voo alto, quase nã
 No vídeo de desenvolvimento `gado.webm`, a referência humana estima 100 animais distintos. A configuração padrão confirma 129 IDs, erro de **+29%**. Nos três quadros de referência, as contagens humanas são 38, 12 e 47; o detector base encontrou 29, 13 e 42 caixas. Caixa não equivale necessariamente a um animal, pois pode cobrir mais de um bovino ou conter duplicatas. O fine-tune A não resolveu esse domínio: confirmou zero IDs no matching 0,90. Portanto o resultado é uma estimativa, não uma contagem exata.
 
 **"Como vocês sabem que a contagem está certa?"**
-Usamos a referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47 e total 100 (+29% na base); `video-1.mp4` 27→13, 121→12, 438→12 e total 20 (−25% na base). A faixa −25% a +29% vale nesses dois vídeos, não como garantia geral. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
+Usamos a referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47 e total 100 (+29% na base); `video-1.mp4` 27→13, 121→12, 438→12 e total 20 (−25% na base); `video-3.mp4` 40→84, 87→84, 252→85 e total 85 (+5% na base, melhor ponto). A faixa −25% a +29% vale nesses três vídeos, não como garantia geral. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
 
 **"Roda em tempo real?"**
 Na CPU do notebook, a ~5 FPS com o modelo especializado (o vídeo tem 30 FPS): processa em cerca de 6× o tempo do vídeo. O código já aceita GPU (CUDA), basta trocar `DEVICE` em [config.py:21](config.py#L21), e com GPU passaria do tempo real. Para contar um rebanho, processar depois do voo é suficiente.

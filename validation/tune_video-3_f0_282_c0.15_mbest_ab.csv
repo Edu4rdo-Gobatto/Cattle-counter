@@ -1,0 +1,4 @@
+activation,matching,tol,confirmed,raw,static,total_ids,frag,peak,fragments,junk
+0.3,0.7,0,39,41,2,65,1.6666666666666667,28,19,3
+0.3,0.8,0,48,49,1,57,1.1875,32,8,0
+0.3,0.9,0,47,48,1,55,1.1702127659574468,32,7,0

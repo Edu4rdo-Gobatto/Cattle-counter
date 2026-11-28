@@ -43,13 +43,13 @@ Execução sem chave:
 - A+B (treino concluído no Colab, T4, 30 épocas): `models/best_ab.pt` (19 MB), curva em `validation/results-ab-training.png`. Split test: **P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278** (base 0,061; A 0,652). `gado.webm [0:644]`: **23,3 det/frame, 129 confirmados / 178 IDs / frag 1,38, erro +29%** (igual à base; grid 0,70 → +40%/2,71; 0,80 → +40%/1,65). `video-1.mp4 [0:468]`: **3,8 det/frame, 8 / 32 / 4,00, erro −60%** (base −25%; grid 0,70 → −60%/6,12; 0,80 → −55%/4,33). CSVs/caches com sufixo `_mbest_ab`.
 - Curvas PR e matriz de confusão de A foram salvas por `yolo val` em `runs/detect/val-3/` (validação local do A+B em `runs/detect/val-4/`). As curvas de treino A e A+B estão em `validation/results-a-training.png` e `results-ab-training.png`.
 - `video-1.mp4` (576x1024, 468 frames): base 4,6 det/frame, 15 confirmados / 26 IDs / frag 1,73, pico 5, erro −25% vs total humano 20; A 1,4 det/frame, 2 / 8 / 4,00, pico 2, erro −90%; A+B 3,8 det/frame, 8 / 32 / 4,00, pico 5, erro −60% (matching 0,90). Referência humana: frames 27→13, 121→12, 438→12; total distinto 20 em [0:468] (`validation/ground_truth.json`). Frames: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
+- `video-3.mp4` (2160x3840, 282 frames, 9s, nadir denso): base 88,6 det/frame, 89 confirmados / 96 IDs / frag 1,08, pico 86, erro +5% vs total humano 85 (2 fixos descartados); A 6,9 det/frame, 5 / 8 / 1,60, −94%; A+B 38,0 det/frame, 47 / 55 / 1,17, −45% (matching 0,90). Referência: frames 40→84, 87→84, 252→85; total 85 em [0:282]. Grids com sufixo `_mbest_a`/`_mbest_ab`.
 
 ## 4. Próximos passos
 
-1. A+B avaliado (Etapa 5: manter `yolo11ft.pt`; A+B empata no denso e perde no `video-1.mp4`). Treino e avaliação encerrados.
-2. Faixa de erro para a apresentação: base `gado.webm` +29% (100) e `video-1.mp4` −25% (20); A com −100% e −90%; A+B com +29% e −60%.
-3. Preencher a linha A+B em `docs/PLANO-TREINAMENTO.md` — feito.
-4. Fazer uma avaliação de referência em um terceiro vídeo antes de apresentar a faixa como geral. `gado.webm` é vídeo de desenvolvimento; `video-1.mp4` tem referência humana (20).
+1. A+B avaliado (Etapa 5: manter `yolo11ft.pt`; empata no denso `gado.webm` e perde no `video-1.mp4` e no `video-3.mp4`). Treino e avaliação encerrados.
+2. Faixa de erro para a apresentação, base em 3 vídeos: `gado.webm` +29% (100), `video-1.mp4` −25% (20), `video-3.mp4` +5% (85); A com −100%/−90%/−94%; A+B com +29%/−60%/−45%.
+3. Terceiro vídeo com GT — feito (`video-3.mp4`, total 85). A faixa passa a ter 3 pontos.
 
 ## Fora de escopo (regras do repo)
 
