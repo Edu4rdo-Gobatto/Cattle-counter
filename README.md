@@ -169,7 +169,7 @@ python main.py --input video-gado.mp4 --output saida.mp4 \
 # --streak-tol N     -> tolera N frames ausentes antes de zerar a persistência
 ```
 
-**Parâmetro `STREAK_GAP_TOLERANCE`:** a persistência ainda é consecutiva (`0`). Tolerar 2 frames ausentes recupera animais que "piscam" (na janela `[450:600]`, 16 → 23 confirmados, igual ao pico), mas aumenta ~7% o total na janela `[0:150]`. Com a referência humana agora é possível medir isso por erro (tarefa T8 em `docs/TAREFAS.md`); até lá fica como experimento (`--streak-tol`).
+**Parâmetro `STREAK_GAP_TOLERANCE`:** medido por erro (T8, 28/11) e mantido em `0`. Tolerar 2 frames ausentes recupera animais que "piscam", mas só soma confirmações: no `gado.webm` em 0,90 vai de +29% para +32% e no `video-1.mp4` não muda (−25%). Com a base já supercontando o denso, a direção é errada. Segue como experimento (`--streak-tol`).
 
 ---
 

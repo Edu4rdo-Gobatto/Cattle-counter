@@ -53,7 +53,7 @@
 ### 2.4 Contagem ([counter.py](counter.py))
 O sistema mostra duas métricas no HUD:
 * **NO QUADRO:** quantos animais estão visíveis agora.
-* **TOTAL CONFIRMADO:** quantos IDs diferentes já apareceram por pelo menos **15 quadros consecutivos** ([config.py](config.py)). A tolerância a falhas curtas de detecção (`STREAK_GAP_TOLERANCE`) permanece em 0; a GT do `gado.webm` (100) existe, mas a comparação por erro (T8) ainda está pendente.
+* **TOTAL CONFIRMADO:** quantos IDs diferentes já apareceram por pelo menos **15 quadros consecutivos** ([config.py](config.py)). A tolerância `STREAK_GAP_TOLERANCE` fica em 0: medida por erro (T8) em 0,90, tol 1–2 só soma confirmações (`gado.webm` +29→+32%, `video-1.mp4` inalterado).
 
 O filtro de persistência:
 * **descarta ruído**: uma pedra detectada por 2 quadros nunca chega a 15;

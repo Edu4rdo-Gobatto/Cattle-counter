@@ -65,8 +65,7 @@ Legenda de prioridade:
 - [ ] **T7. Recall em rebanho denso.** As caixas englobam 2–6 animais e muitos ficam sem caixa.
   - Testar `imgsz 960` e SAHI **contra a referência humana**, não contra detecções/frame. O fine-tune de T2 também ataca isso.
   - *Critério:* detectados/frame mais perto da contagem humana dos 3 frames.
-- [ ] **T8. Escolher `STREAK_GAP_TOLERANCE` por erro**, não por fragmentação (a tolerância derruba a frag por construção).
-  - Depende de T1 e T4.
+- [x] **T8. `STREAK_GAP_TOLERANCE` por erro (28/11).** Grid tol 0,1,2 × matching 0,70/0,80/0,90 nos 2 vídeos (cache replay). `gado.webm`: em 0,90, 129→130→132 (+29→+30→+32%); em 0,70, +38→+59%. `video-1.mp4`: em 0,90, 15/15/15 (−25% fixo); em 0,70, −40→−30%, ainda pior que o 0,90. A tolerância só soma confirmações — com a base já supercontando o denso, a direção é errada. Decisão: manter `0`.
 
 ## P2: manutenção
 
