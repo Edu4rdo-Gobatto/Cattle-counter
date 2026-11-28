@@ -53,7 +53,7 @@
 ### 2.4 Contagem ([counter.py](counter.py))
 O sistema mostra duas métricas no HUD:
 * **NO QUADRO:** quantos animais estão visíveis agora.
-* **TOTAL CONFIRMADO:** quantos IDs diferentes já apareceram por pelo menos **15 quadros consecutivos** ([config.py](config.py)). A tolerância a falhas curtas de detecção (`STREAK_GAP_TOLERANCE`) permanece em 0; ainda não foi comparada contra a referência humana do `gado.webm`.
+* **TOTAL CONFIRMADO:** quantos IDs diferentes já apareceram por pelo menos **15 quadros consecutivos** ([config.py](config.py)). A tolerância a falhas curtas de detecção (`STREAK_GAP_TOLERANCE`) permanece em 0; a GT do `gado.webm` (100) existe, mas a comparação por erro (T8) ainda está pendente.
 
 O filtro de persistência:
 * **descarta ruído**: uma pedra detectada por 2 quadros nunca chega a 15;
@@ -110,7 +110,7 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 | Modelo especializado `yolo11ft.pt` (YOLOv11, transfer learning) | ~8x mais detecções que o `yolov8n` no vídeo denso |
 | `gado.webm` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **129 confirmados / 184 IDs / frag 1,43**, contra 100 distintos na referência humana: erro **+29%**; 19,7 detecções/frame |
 | `video-1.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **15 confirmados / 26 IDs / frag 1,73**, contra 20 distintos: erro **−25%**; pico tracker 5 |
-| Fine-tune A (`best_a.pt`) no teste público | P 0,760 / R 0,607 / mAP50 0,652; no `gado.webm`, 3,0 detecções/frame e 0 confirmados no matching 0,90 |
+| Fine-tune A (`best_a.pt`) no teste público | P 0,760 / R 0,607 / mAP50 0,652; no `gado.webm`, 3,0 detecções/frame e 0 confirmados no matching 0,90 (−100%); no `video-1.mp4`, 2 / 8 / 4,00 (−90%) |
 | Decisão do modelo | `best_a.pt` não foi adotado: ganhou no teste público, mas teve erro −100% no vídeo; `yolo11ft.pt` permanece padrão |
 | `video-gado.mp4` | Resultados históricos, não reproduzíveis neste checkout porque o arquivo não está disponível |
 | Ajuste distantes/agrupados (`conf 0,25`, `iou 0,60`) | +8–11% na contagem, mesma velocidade |
@@ -141,7 +141,7 @@ O COCO identifica os Nelore (gado branco) como `sheep` e, em voo alto, quase nã
 No vídeo de desenvolvimento `gado.webm`, a referência humana estima 100 animais distintos. A configuração padrão confirma 129 IDs, erro de **+29%**. Nos três quadros de referência, as contagens humanas são 38, 12 e 47; o detector base encontrou 29, 13 e 42 caixas. Caixa não equivale necessariamente a um animal, pois pode cobrir mais de um bovino ou conter duplicatas. O fine-tune A não resolveu esse domínio: confirmou zero IDs no matching 0,90. Portanto o resultado é uma estimativa, não uma contagem exata.
 
 **"Como vocês sabem que a contagem está certa?"**
-Usamos a referência humana em `validation/ground_truth.json`: três contagens de quadro e uma estimativa de 100 animais distintos no `gado.webm` (+29% na base) e três contagens mais total 20 no `video-1.mp4` (−25% na base). A faixa −25% a +29% vale nesses dois vídeos, não como garantia geral. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
+Usamos a referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47 e total 100 (+29% na base); `video-1.mp4` 27→13, 121→12, 438→12 e total 20 (−25% na base). A faixa −25% a +29% vale nesses dois vídeos, não como garantia geral. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
 
 **"Roda em tempo real?"**
 Na CPU do notebook, a ~5 FPS com o modelo especializado (o vídeo tem 30 FPS): processa em cerca de 6× o tempo do vídeo. O código já aceita GPU (CUDA), basta trocar `DEVICE` em [config.py:21](config.py#L21), e com GPU passaria do tempo real. Para contar um rebanho, processar depois do voo é suficiente.
@@ -165,8 +165,8 @@ Cada arquivo tem uma responsabilidade. Para trocar o modelo, mexemos só no dete
 * Os modelos prontos foram treinados em nadir; no vídeo oblíquo o ganho é menor.
 
 **"Próximos passos?"**
-* Retomar e avaliar A+B, que combina o dataset público com pseudo-rótulos automáticos de `gado.webm`. A tentativa local foi interrompida por limite de tempo na primeira época.
-* Medir outros vídeos com uma referência humana antes de generalizar o erro.
+* Retomar e avaliar A+B, que combina o dataset público com pseudo-rótulos automáticos de `gado.webm`. Treino retomado em execução local em background (`runs/train/ab/`).
+* Medir um terceiro vídeo com referência humana para ampliar a faixa de erro (hoje −25% a +29% em dois vídeos).
 * Testar compensação de movimento da câmera para reduzir fragmentação em voos altos.
 
 ---

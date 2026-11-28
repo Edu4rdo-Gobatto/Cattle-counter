@@ -59,12 +59,12 @@ Os módulos estão **na raiz** do projeto:
 ### Estado atualizado (27/11/2026)
 
 * Vídeo de desenvolvimento: `gado.webm`, 644 frames decodificados. `video-gado.mp4` não está mais no checkout.
-* Referência humana em `validation/ground_truth.json`: frames 18→38, 67→12, 147→47; total distinto estimado 100 em `[0:644]`.
+* Referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47, total 100 em `[0:644]`; `video-1.mp4` 27→13, 121→12, 438→12, total 20 em `[0:468]`.
 * Testes atuais: 14/14 passaram.
-* Resultado padronizado da base no vídeo completo: 19,7 detecções/frame, 129 confirmados / 184 IDs / fragmentação 1,43, erro +29% contra 100.
-* Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; no vídeo de desenvolvimento, 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90. Não adotar.
+* Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20.
+* Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90 (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%). Não adotar.
 * `config.MODEL_WEIGHTS` permanece em `models/yolo11ft.pt`. A decisão só muda se uma variante ganhar no teste público e no erro de contagem do vídeo.
-* Pseudo-rótulos A+B foram gerados de 22 frames: 362 caixas em 20 frames não vazios. A tentativa local parou após 15/70 batches da primeira época por limite de tempo; não há pesos finais. Retomar no Colab ou em execução com várias horas.
+* Pseudo-rótulos A+B gerados de 22 frames: 362 caixas em 20 frames não vazios. Treino A+B retomado em execução local em background (`runs/train/ab/`); sem pesos finais até concluir.
 * `tune.py` e `validate.py` aceitam `--model`; os caches e relatórios de modelos alternativos têm sufixo próprio. A avaliação de `best_a.pt` está em `validation/tune_gado_f0_644_c0.15_mbest_a.csv` e seu cache tem `_mbest_a`. O cache sem sufixo continua sendo o da base.
 * Os gráficos de validação A estão em `runs/detect/val-3/`. O `results.png` do treino A do Colab não foi trazido.
 
@@ -129,9 +129,9 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * `run.bat` (Windows) e `run.sh` (Linux): aceitam um vídeo como argumento ou usam o primeiro arquivo disponível entre `input_video.mp4`, `video-gado.mp4`, `gado-teste.mp4` e `gado.webm`, sempre com `--show`.
 
 ### Pendências conhecidas
-1. **Treino A+B:** retomar no Colab ou em uma execução com várias horas. A tentativa local parou na primeira época por limite de tempo.
-2. **Erro de contagem no `gado.webm`:** a base obteve +29% contra a referência humana de 100. O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
-3. **Generalização:** coletar referências humanas em outros vídeos antes de apresentar uma faixa geral de erro.
+1. **Treino A+B:** em andamento em background local (`runs/train/ab/`).
+2. **Erro de contagem:** base com +29% (`gado.webm` 100) e −25% (`video-1.mp4` 20). O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
+3. **Generalização:** coletar a referência de um terceiro vídeo antes de apresentar a faixa como geral (hoje −25% a +29% em dois vídeos).
 4. **Migrar o tracker** antes de atualizar a `supervision` para a 0.31+.
 5. `video-gado.mp4` não está no checkout; os resultados oblíquos antigos são históricos e não reproduzíveis neste momento.
 6. `saida.mp4` e `yolov8n.pt` na raiz são artefatos antigos, ignorados pelo git.

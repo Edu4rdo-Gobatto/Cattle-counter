@@ -90,7 +90,7 @@ python train.py --name ab --pseudodata data/aerial-cows-ab.yaml
 
 O `tune.py` e o `validate.py` aceitam `--model`; caches, relatórios e imagens recebem o nome do modelo para não misturar execuções. O cache sem sufixo continua reservado ao modelo padrão.
 
-`video-gado.mp4` não está mais disponível. A comparação de vídeo abaixo usa apenas o `gado.webm` e o mesmo limiar de detecção (conf 0,15, IoU 0,60, imgsz 640).
+`video-gado.mp4` não está mais disponível. A comparação de vídeo abaixo usa `gado.webm` (total 100) e `video-1.mp4` (total 20), com o mesmo limiar de detecção (conf 0,15, IoU 0,60, imgsz 640).
 
 | Modelo | P (teste) | R (teste) | mAP@50 | mAP@50-95 | det/frame | Confirmados / IDs / frag | Erro vs. 100 |
 |---|---|---|---|---|---|---|---|
