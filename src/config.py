@@ -8,7 +8,7 @@ from pathlib import Path
 import os
 
 # Diretórios e arquivos.
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent  # raiz do projeto (T13: config vive em src/)
 INPUT_VIDEO_PATH = BASE_DIR / "input_video.mp4"
 OUTPUT_VIDEO_PATH = BASE_DIR / "output_annotated_video.mp4"
 

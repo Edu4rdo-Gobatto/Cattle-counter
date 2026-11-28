@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 import streamlit as st
 
-import config
+from src import config
 from pipeline import PipelineParams, stream_pipeline
 from report import build_summary, extract_thumbnails, make_chart, save_csv, save_json, save_pdf
 

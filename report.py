@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import config
+from src import config
 from pipeline import PipelineResult
 
 VERDE_CAMPO = "#2E7D32"

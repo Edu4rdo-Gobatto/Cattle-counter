@@ -23,9 +23,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-import config
-from counter import CattleCounter
-from tracker import CattleTracker
+from src import config
+from src.counter import CattleCounter
+from src.tracker import CattleTracker
 from validate import (
     VALIDATION_DIR,
     detect_frames,

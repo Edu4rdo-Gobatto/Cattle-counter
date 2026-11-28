@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 import supervision as sv
 
-import config
-from counter import CattleCounter
-from tracker import CattleTracker
+from src import config
+from src.counter import CattleCounter
+from src.tracker import CattleTracker
 from main import draw_hud
 from validate import (
     cache_path,
@@ -168,7 +168,7 @@ class TestJumpGuard(unittest.TestCase):
 
     def test_teleport_splits_id(self):
         """Salto entre frames consecutivos ganha ID negativo novo."""
-        from tracker import CattleTracker
+        from src.tracker import CattleTracker
 
         trk = CattleTracker(jump_max_shift=1.0)
         trk._frame_index = 1
@@ -182,7 +182,7 @@ class TestJumpGuard(unittest.TestCase):
 
     def test_stable_track_keeps_id(self):
         """Deslocamento pequeno mantém o ID original."""
-        from tracker import CattleTracker
+        from src.tracker import CattleTracker
 
         trk = CattleTracker(jump_max_shift=1.0)
         trk._frame_index = 1
@@ -195,7 +195,7 @@ class TestJumpGuard(unittest.TestCase):
 
     def test_gap_reappearance_not_split(self):
         """Reaparecimento após ausência não divide (reativação do ByteTrack)."""
-        from tracker import CattleTracker
+        from src.tracker import CattleTracker
 
         trk = CattleTracker(jump_max_shift=1.0)
         trk._frame_index = 1
@@ -207,7 +207,7 @@ class TestJumpGuard(unittest.TestCase):
 
     def test_disabled_guard_is_passthrough(self):
         """Com jump_max_shift=0.0 o update não remapeia nada."""
-        from tracker import CattleTracker
+        from src.tracker import CattleTracker
 
         trk = CattleTracker(jump_max_shift=0.0)
         ids = set()
@@ -438,7 +438,7 @@ class TestDetectorSlicing(unittest.TestCase):
     )
     def test_slicing_returns_empty_detections_on_black_frame(self):
         """Garante que o SAHI está configurado e devolve sv.Detections sem erro."""
-        from detector import CattleDetector
+        from src.detector import CattleDetector
 
         detector = CattleDetector(use_slicing=True)
         frame = np.zeros((1080, 1920, 3), dtype=np.uint8)

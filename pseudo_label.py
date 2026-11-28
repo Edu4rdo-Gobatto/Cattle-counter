@@ -19,8 +19,8 @@ from pathlib import Path
 
 import cv2
 
-import config
-from detector import CattleDetector
+from src import config
+from src.detector import CattleDetector
 
 
 def build_args() -> argparse.Namespace:

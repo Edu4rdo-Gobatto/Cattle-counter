@@ -41,10 +41,10 @@ Os módulos estão **na raiz** do projeto:
 
 | Arquivo | Papel |
 | :--- | :--- |
-| `config.py` | Caminhos, device, thresholds, parâmetros do ByteTrack, cores do HUD |
-| `detector.py` | `CattleDetector`: YOLO → `sv.Detections`, filtro por classe, threads da CPU |
-| `tracker.py` | `CattleTracker`: wrapper do `sv.ByteTrack` |
-| `counter.py` | `CattleCounter`: contagem ativa + IDs únicos com filtro de persistência + LineZone opcional |
+| `src/config.py` | Caminhos, device, thresholds, parâmetros do ByteTrack, cores do HUD |
+| `src/detector.py` | `CattleDetector`: YOLO → `sv.Detections`, filtro por classe, threads da CPU |
+| `src/tracker.py` | `CattleTracker`: wrapper do `sv.ByteTrack` + trava anti-salto (T5) |
+| `src/counter.py` | `CattleCounter`: contagem ativa + IDs únicos com filtro de persistência + LineZone opcional |
 | `main.py` | CLI fino: parse de argumentos e resumo no terminal; delega o laço a `pipeline.py` (flags: `--input --output --model --enable-linezone --show --slicing --conf --iou --imgsz --track-act --min-match --streak-tol --end-frame`) |
 | `pipeline.py` | Núcleo compartilhado CLI/web: `stream_pipeline` (detecção → tracking → contagem → HUD → gravação), `draw_hud`, `PipelineParams/Result`, stride de frames |
 | `app.py` | Interface web (Streamlit): upload de vídeo, contagem ao vivo, relatório em PDF por quartis (`run_app.bat`/`run_app.sh`) |
@@ -148,9 +148,9 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 
 ---
 
-## 5. Arquitetura alvo (migração futura)
+## 5. Arquitetura alvo (migração concluída em 28/11 — T13)
 
-A estrutura oficial desejada move os módulos para `src/`. **Não migre sem combinar com o desenvolvedor** (regra 5), e preserve a lógica de persistência do `counter.py` atual.
+A estrutura oficial move os módulos para `src/` (concluído em 28/11 com aprovação do desenvolvedor — T13). Lógica de persistência do `counter.py` preservada.
 
 ```plaintext
 contador-bovinos/
@@ -193,30 +193,16 @@ Vídeo (.mp4) ─► leitura frame a frame (OpenCV)
   * **Aglomeração:** animais muito próximos podem ter as caixas fundidas.
   * **Raças:** o Nelore branco é classificado como `sheep` pelo COCO.
 
-## 8. Obtenção de dados (sem rotulagem manual)
+## 8. Modelo adotado (busca encerrada em 28/11)
 
-**Pesos (`best.pt`), caminho padrão.** Baixar um modelo pronto em vez de treinar.
-1. Acessar universe.roboflow.com e buscar `aerial cattle detection`, `drone livestock` ou `uav grazing cows`.
-2. Escolher um projeto com o selo "Model Available" (ex.: Aerial Cattle Detection, Cattle-Monitoring-UAV, Livestock-Detection).
-3. Na aba Model, usar Download Weights no formato YOLOv8 PyTorch.
-4. Salvar o arquivo e rodar com `--model caminho/best.pt`.
+Decisão: `models/yolo11ft.pt` (YOLOv11, repo `xxilytoo/cattle_graze_model`), sem rotulagem manual. Alternativas já testadas e descartadas: COCO `yolov8n` (confunde Nelore com ovelha, 2,3 det/frame no denso), ICAERUS `cow_weight_v1/v2` (0 detecções no oblíquo), fine-tune A (mAP alto, −100%/−90%/−94% nos vídeos), fine-tune A+B (+29%/−60%/−45%, sem superar a base). **Não caçar modelos novos.**
 
-**Dataset anotado.** Só se a faculdade exigir que ele seja apresentado.
-```python
-import os
-from roboflow import Roboflow  # pip install roboflow
-
-rf = Roboflow(api_key=os.environ["ROBOFLOW_API_KEY"])  # nunca commitar a chave
-project = rf.workspace("<workspace>").project("<projeto>")  # IDs reais do snippet do Roboflow
-dataset = project.version(1).download("yolov8", location="data/datasets/cattle_dataset")
-```
-
-**Vídeos de teste.**
+**Vídeos de teste** (só se precisar de mais GTs).
 ```bash
 pip install yt-dlp
 yt-dlp -f "bestvideo[ext=mp4]" "<URL>" -o "input_video.mp4"
 ```
-Termos de busca: `drone cattle herd 4k`, `aerial view cows grazing`, `livestock drone footage`. Prefira drone baixo e câmera oblíqua quando usar o modelo COCO genérico.
+Termos de busca: `drone cattle herd 4k`, `aerial view cows grazing`, `livestock drone footage`.
 
 ## 9. Argumentos para a apresentação acadêmica
 

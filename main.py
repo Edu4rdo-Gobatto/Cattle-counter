@@ -10,7 +10,7 @@ from typing import Dict, Optional
 
 import cv2
 
-import config
+from src import config
 from pipeline import PipelineParams, draw_hud, stream_pipeline
 from validate import suggest_end_frame
 

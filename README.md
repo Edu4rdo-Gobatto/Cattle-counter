@@ -27,9 +27,9 @@ O projeto foi estruturado para o hardware **AMD Ryzen 7 5700U** em modo **offlin
 
 ---
 
-## 🧠 Modelos Prontos para Download (Treinamento Já Feito)
+## 🧠 Modelo adotado e alternativas já testadas (busca encerrada)
 
-> **Contexto:** o `yolov8n.pt` genérico (COCO) já foi avaliado e não distingue bem o gado voador. Pesquisas na web trouxeram modelos **prontos** (transfer learning) que podem substituir o backbone sem nenhum treinamento manual.
+> Decisão de 28/11: `yolo11ft.pt` permanece o padrão. A tabela abaixo é registro do que já foi testado e descartado — não caçar modelos novos.
 
 | Fonte | Modelo | Métricas / Observação | Relevância |
 | :--- | :--- | :--- | :--- |

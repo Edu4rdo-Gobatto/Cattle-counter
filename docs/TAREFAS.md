@@ -74,7 +74,7 @@ Legenda de prioridade:
 
 ## P3: acabamento
 
-- [ ] **T13. Migração para `src/`** (arquitetura alvo do `CLAUDE.md` §5). Combinar antes; preservar a lógica de persistência.
+- [x] **T13. Migração para `src/` (28/11).** `config.py`, `detector.py`, `tracker.py` e `counter.py` movidos para `src/` (`git mv`, lógica de persistência intacta); `config.BASE_DIR` passa a `parent.parent`; todos os imports viraram `from src import ...`; `src/__init__.py` criado. `main.py` segue na raiz (CLI fino). Suíte 22/22 OK após corrigir 5 imports inline nos testes.
 - [x] **T14. README (28/11):** verificado — sem texto de "squad/agentes" e já cita `CPU_NUM_THREADS` (metade de `os.cpu_count()`).
 - [x] **T15. Recorte automático de vinheta (28/11, opt-in).** `frame_is_pasture` (ExG + brilho), `trailing_pasture_cut` e `suggest_end_frame` (1 amostra a cada 30) em `validate.py`; `--auto-end-frame` em `main.py` (default desligado, `--end-frame` explícito tem prioridade) + 5 parâmetros `VIGNETTE_*` em `config.py`. Teste `test_vignette_detection_on_synthetic_frames` (preto/branco/verde). Suíte 22/22.
 

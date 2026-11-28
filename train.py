@@ -17,7 +17,7 @@ import argparse
 from pathlib import Path
 from typing import Optional
 
-import config
+from src import config
 
 
 def build_args() -> argparse.Namespace:

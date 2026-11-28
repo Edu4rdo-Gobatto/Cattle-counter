@@ -90,10 +90,10 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 | [main.py](main.py) | Ponto de entrada CLI: argumentos e resumo (laço em `pipeline.py`) |
 | [pipeline.py](pipeline.py) | Núcleo compartilhado: detecção → tracking → contagem → HUD → gravação |
 | [app.py](app.py) | Interface web (Streamlit): upload, contagem ao vivo e PDF por quartis |
-| [config.py](config.py) | Todos os parâmetros ajustáveis |
-| [detector.py](detector.py) | Identificação com YOLO |
-| [tracker.py](tracker.py) | Rastreamento com ByteTrack |
-| [counter.py](counter.py) | Regras de contagem |
+| [src/config.py](src/config.py) | Todos os parâmetros ajustáveis |
+| [src/detector.py](src/detector.py) | Identificação com YOLO |
+| [src/tracker.py](src/tracker.py) | Rastreamento com ByteTrack + trava anti-salto |
+| [src/counter.py](src/counter.py) | Regras de contagem |
 | [test_pipeline.py](test_pipeline.py) | Testes automáticos da lógica |
 | [validate.py](validate.py) | Mede a fragmentação por ID e gera imagens para contagem manual |
 | [tune.py](tune.py) | Compara parâmetros do ByteTrack usando detecções cacheadas |

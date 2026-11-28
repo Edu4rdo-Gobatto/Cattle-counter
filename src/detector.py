@@ -10,7 +10,7 @@ import torch
 from ultralytics import YOLO
 import supervision as sv
 
-import config
+from src import config
 
 
 class CattleDetector:

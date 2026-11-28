@@ -14,10 +14,10 @@ import numpy as np
 import supervision as sv
 from tqdm import tqdm
 
-import config
-from detector import CattleDetector
-from tracker import CattleTracker
-from counter import CattleCounter
+from src import config
+from src.detector import CattleDetector
+from src.tracker import CattleTracker
+from src.counter import CattleCounter
 
 
 HudItem = tuple

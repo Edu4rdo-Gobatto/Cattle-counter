@@ -5,7 +5,7 @@ Gerencia a persistência espacial de IDs através de predições de Filtro de Ka
 """
 
 import supervision as sv
-import config
+from src import config
 
 
 class CattleTracker:

@@ -16,7 +16,7 @@ Uso:
 import argparse
 from pathlib import Path
 
-import config
+from src import config
 
 # Mantido aqui (não no config) porque é detalhe de fonte externa, não parâmetro
 # do pipeline. O destino final respeita config.TRAIN_DATA_YAML.

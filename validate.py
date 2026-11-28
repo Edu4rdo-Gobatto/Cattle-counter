@@ -27,10 +27,10 @@ import cv2
 import numpy as np
 import supervision as sv
 
-import config
-from detector import CattleDetector
-from tracker import CattleTracker
-from counter import CattleCounter
+from src import config
+from src.detector import CattleDetector
+from src.tracker import CattleTracker
+from src.counter import CattleCounter
 
 VALIDATION_DIR = config.BASE_DIR / "validation"
 CACHE_DIR = config.BASE_DIR / "cache"

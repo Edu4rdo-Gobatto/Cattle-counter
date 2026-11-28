@@ -10,7 +10,7 @@ from typing import Dict, List, Set, Tuple, Optional
 import numpy as np
 import supervision as sv
 
-import config
+from src import config
 
 
 class CattleCounter:
