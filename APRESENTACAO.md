@@ -111,7 +111,8 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 | `gado.webm` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **129 confirmados / 184 IDs / frag 1,43**, contra 100 distintos na referência humana: erro **+29%**; 19,7 detecções/frame |
 | `video-1.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **15 confirmados / 26 IDs / frag 1,73**, contra 20 distintos: erro **−25%**; pico tracker 5 |
 | Fine-tune A (`best_a.pt`) no teste público | P 0,760 / R 0,607 / mAP50 0,652; no `gado.webm`, 3,0 detecções/frame e 0 confirmados no matching 0,90 (−100%); no `video-1.mp4`, 2 / 8 / 4,00 (−90%) |
-| Decisão do modelo | `best_a.pt` não foi adotado: ganhou no teste público, mas teve erro −100% no vídeo; `yolo11ft.pt` permanece padrão |
+| Fine-tune A+B (`best_ab.pt`, Colab T4, 30 épocas) | P 0,731 / R 0,613 / mAP50 0,637; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38 (+29%, igual à base); `video-1.mp4` 3,8 det/frame, 8 / 32 / 4,00 (−60%, pior que a base) |
+| Decisão do modelo | `best_a.pt` não foi adotado (−100%/−90% nos vídeos); `best_ab.pt` recuperou o vídeo frente ao A (+29%/−60%) mas não superou a base, então `yolo11ft.pt` permanece padrão |
 | `video-gado.mp4` | Resultados históricos, não reproduzíveis neste checkout porque o arquivo não está disponível |
 | Ajuste distantes/agrupados (`conf 0,25`, `iou 0,60`) | +8–11% na contagem, mesma velocidade |
 | Calibração histórica do rastreador (`matching` 0,70 → 0,90) | fragmentação caiu nos vídeos de teste da época; o vídeo oblíquo não está mais disponível |
@@ -165,7 +166,7 @@ Cada arquivo tem uma responsabilidade. Para trocar o modelo, mexemos só no dete
 * Os modelos prontos foram treinados em nadir; no vídeo oblíquo o ganho é menor.
 
 **"Próximos passos?"**
-* Retomar e avaliar A+B, que combina o dataset público com pseudo-rótulos automáticos de `gado.webm`. Treino retomado em execução local em background (`runs/train/ab/`).
+* Retomar e avaliar A+B: feito no Colab (30 épocas, T4). A+B empata no denso (+29%) e perde no `video-1.mp4` (−60% vs −25%), então a base segue padrão.
 * Medir um terceiro vídeo com referência humana para ampliar a faixa de erro (hoje −25% a +29% em dois vídeos).
 * Testar compensação de movimento da câmera para reduzir fragmentação em voos altos.
 

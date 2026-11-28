@@ -55,9 +55,9 @@ Resultados históricos de 18/11/2026, `conf 0,15` + `matching 0,90`: `gado.webm`
 
 O fine-tune `best_a.pt`, treinado no dataset "aerial-cows from Roboflow 100 (Roboflow Universe), CC BY 4.0", atingiu P 0,760, R 0,607, mAP50 0,652 e mAP50-95 0,282 no split test. No `gado.webm`, produziu 3,0 detecções/frame e 0 IDs confirmados no matching 0,90, com erro −100% contra a referência humana de 100 animais. O modelo não foi adotado; `config.MODEL_WEIGHTS` permanece em `models/yolo11ft.pt`.
 
-O resultado reproduzível atual da base no vídeo completo é 129 confirmados / 184 IDs / fragmentação 1,43, erro +29%. Os valores 132 e 66 acima são de execuções históricas; `video-gado.mp4` não está mais disponível.
+O resultado reproduzível atual da base no vídeo completo é 129 confirmados / 184 IDs / fragmentação 1,43, erro +29%. O A+B empata (129/178/1,38, +29%). Os valores 132 e 66 acima são de execuções históricas; `video-gado.mp4` não está mais disponível.
 
-Os pseudo-rótulos para A+B foram gerados, mas o treino local em CPU parou na primeira época por limite de tempo. Não há pesos A+B avaliados.
+Os pseudo-rótulos para A+B foram avaliados no Colab (T4, 30 épocas): `models/best_ab.pt` com P 0,731, R 0,613 e mAP50 0,637 no teste; nos vídeos, +29% no `gado.webm` e −60% no `video-1.mp4`. Não superou a base, que segue padrão.
 
 **Onde fica:** `models/yolo11ft.pt` — já configurado em `config.MODEL_WEIGHTS`. Instruções de download em [`models/README.md`](models/README.md).
 

@@ -63,8 +63,9 @@ Os módulos estão **na raiz** do projeto:
 * Testes atuais: 14/14 passaram.
 * Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20.
 * Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90 (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%). Não adotar.
+* Fine-tune A+B (`models/best_ab.pt`, Colab T4, 30 épocas): P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 no teste; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38, erro +29% (igual à base); `video-1.mp4` 8 / 32 / 4,00, erro −60% (pior que a base). Não adotar; pseudo-rótulos recuperaram o vídeo frente ao A, sem superar a base.
 * `config.MODEL_WEIGHTS` permanece em `models/yolo11ft.pt`. A decisão só muda se uma variante ganhar no teste público e no erro de contagem do vídeo.
-* Pseudo-rótulos A+B gerados de 22 frames: 362 caixas em 20 frames não vazios. Treino A+B retomado em execução local em background (`runs/train/ab/`); sem pesos finais até concluir.
+* Pseudo-rótulos A+B gerados de 22 frames: 362 caixas em 20 frames não vazios. Treino A+B concluído no Colab (T4, 30 épocas); pesos em `models/best_ab.pt`, curva em `validation/results-ab-training.png`.
 * `tune.py` e `validate.py` aceitam `--model`; os caches e relatórios de modelos alternativos têm sufixo próprio. A avaliação de `best_a.pt` está em `validation/tune_gado_f0_644_c0.15_mbest_a.csv` e seu cache tem `_mbest_a`. O cache sem sufixo continua sendo o da base.
 * Os gráficos de validação A estão em `runs/detect/val-3/`. O `results.png` do treino A do Colab não foi trazido.
 
@@ -129,7 +130,7 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * `run.bat` (Windows) e `run.sh` (Linux): aceitam um vídeo como argumento ou usam o primeiro arquivo disponível entre `input_video.mp4`, `video-gado.mp4`, `gado-teste.mp4` e `gado.webm`, sempre com `--show`.
 
 ### Pendências conhecidas
-1. **Treino A+B:** em andamento em background local (`runs/train/ab/`).
+1. **Treino A+B:** concluído e avaliado (Etapa 5: manter a base; +29%/−60% não vencem +29%/−25%).
 2. **Erro de contagem:** base com +29% (`gado.webm` 100) e −25% (`video-1.mp4` 20). O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
 3. **Generalização:** coletar a referência de um terceiro vídeo antes de apresentar a faixa como geral (hoje −25% a +29% em dois vídeos).
 4. **Migrar o tracker** antes de atualizar a `supervision` para a 0.31+.

@@ -96,7 +96,7 @@ O `tune.py` e o `validate.py` aceitam `--model`; caches, relatórios e imagens r
 |---|---|---|---|---|---|---|---|
 | `yolo11ft` (base) | 0,216 | 0,143 | 0,061 | 0,019 | 19,7 | 129 / 184 / 1,43 | +29% |
 | Fine-tune A (`best_a.pt`) | 0,760 | 0,607 | 0,652 | 0,282 | 3,0 | 0 / 12 / não definido | −100% |
-| Fine-tune A+B (`best_ab.pt`) | pendente | pendente | pendente | pendente | pendente | pendente | pendente |
+| Fine-tune A+B (`best_ab.pt`) | 0,731 | 0,613 | 0,637 | 0,278 | 23,3 | 129 / 178 / 1,38 | +29% |
 
 O `best_a.pt` foi validado no split test localmente. Na avaliação de vídeo, o pico foi 31 caixas em um frame, mas o tracker chegou a apenas 3 ativos simultâneos; no matching 0,90, nenhum ID confirmou e 12 IDs foram criados. O grid de matching produziu 0 confirmados / 16 IDs em 0,70, 1 / 15 em 0,80 e 0 / 12 em 0,90. A fragmentação de A em 0,90 não é definida porque não houve IDs confirmados. A avaliação está registrada em `validation/tune_gado_f0_644_c0.15_mbest_a.csv` e usa o cache `cache/gado_f0_644_c0.15_i0.60_s640_mbest_a.npz`.
 
@@ -110,10 +110,13 @@ Vídeo 576x1024 vertical, 468 frames a 30 FPS. Mesmo protocolo (conf 0,15, IoU 0
 |---|---|---|---|---|
 | `yolo11ft` (base) | 4,6 | 15 / 26 / 1,73 | 5 | −25% |
 | Fine-tune A (`best_a.pt`) | 1,4 | 2 / 8 / 4,00 | 2 | −90% |
+| Fine-tune A+B (`best_ab.pt`) | 3,8 | 8 / 32 / 4,00 | 5 | −60% |
 
-Grid completo em `validation/tune_video-1_f0_468_c0.15.csv` (base: 0,70 → 12/40/3,33/−40%; 0,80 → 16/30/1,88/−20%; 0,90 → 15/26/1,73/−25%) e `validation/tune_video-1_f0_468_c0.15_mbest_a.csv` (A: 0,70 → 1/10/10,00/−95%; 0,80 → 2/10/5,00/−90%; 0,90 → 2/8/4,00/−90%). Frames de referência: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
+Grid completo em `validation/tune_video-1_f0_468_c0.15.csv` (base: 0,70 → 12/40/3,33/−40%; 0,80 → 16/30/1,88/−20%; 0,90 → 15/26/1,73/−25%), `validation/tune_video-1_f0_468_c0.15_mbest_a.csv` (A: 0,70 → 1/10/10,00/−95%; 0,80 → 2/10/5,00/−90%; 0,90 → 2/8/4,00/−90%) e `validation/tune_video-1_f0_468_c0.15_mbest_ab.csv` (A+B: 0,70 → 8/49/6,12/−60%; 0,80 → 9/39/4,33/−55%; 0,90 → 8/32/4,00/−60%). Frames de referência: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
 
-Para A+B, foram gerados pseudo-rótulos de 22 frames de `gado.webm` com `PSEUDO_CONF=0.5`: 362 caixas em 20 frames não vazios. O treino A+B foi retomado em execução local em background (`runs/train/ab/`, 30 épocas, CPU); não há `best_ab.pt` nem métricas até concluir. Os pseudo-rótulos são usados apenas no treino; a avaliação continua no split test público e contra as referências humanas (`gado.webm` 100, `video-1.mp4` 20).
+O treino A+B (30 épocas, T4, `freeze=10`) foi concluído no Colab: `models/best_ab.pt` (19 MB) e `validation/results-ab-training.png`. No `gado.webm`, A+B detecta 23,3/frame (pico tracker 40) e confirma 129 / 178 / 1,38 no matching 0,90 — mesmo erro da base (+29%), fragmentação marginalmente melhor (1,38 vs 1,43). No grid: 0,70 → 140/380/2,71/+40%; 0,80 → 140/231/1,65/+40%. Os pseudo-rótulos (só no treino) recuperaram o vídeo frente ao A (0/−100% → 129/+29%), mas não superaram a base. Avaliação em `validation/tune_gado_f0_644_c0.15_mbest_ab.csv` (cache `_mbest_ab`).
+
+Para A+B, foram gerados pseudo-rótulos de 22 frames de `gado.webm` com `PSEUDO_CONF=0.5`: 362 caixas em 20 frames não vazios. O treino A+B (30 épocas, GPU T4 no Colab, `freeze=10`, `patience=10`) foi concluído: `models/best_ab.pt` e `validation/results-ab-training.png`. No split test: P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 (base 0,061; A 0,652). Os pseudo-rótulos são usados apenas no treino; a avaliação continua no split test público e contra as referências humanas (`gado.webm` 100, `video-1.mp4` 20).
 
 Crédito do dataset: "aerial-cows from Roboflow 100 (Roboflow Universe), CC BY 4.0."
 
@@ -121,9 +124,10 @@ As curvas PR e a matriz de confusão da validação local de A estão em `runs/d
 
 ### Etapa 5: decisão
 
-- A decisão já está tomada para A: manter `MODEL_WEIGHTS=models/yolo11ft.pt`. A ganhou no mAP do dataset público, mas teve erro de −100% no vídeo de desenvolvimento.
-- Reavaliar a decisão quando A+B terminar. Só trocar o modelo padrão se a mesma variante melhorar tanto o mAP no split test quanto o erro de contagem no vídeo.
-- O resultado negativo de A é um achado válido: desempenho no dataset público não garante transferência para gado denso filmado de ângulo oblíquo.
+- A: manter `MODEL_WEIGHTS=models/yolo11ft.pt`. A ganhou no mAP do dataset público (0,652 vs 0,061), mas teve erro de −100% no `gado.webm` e −90% no `video-1.mp4`.
+- A+B: manter `MODEL_WEIGHTS=models/yolo11ft.pt`. No teste, 0,637 (acima da base, um fio abaixo do A); no `gado.webm`, 129/+29% igual à base (frag 1,38 vs 1,43); no `video-1.mp4`, 8/−60% pior que a base (15/−25%). Não vence nos dois critérios.
+- Leitura: os pseudo-rótulos recuperaram o vídeo frente ao A (gado 0→129, v1 2→8), mas não superaram a base. Resultado negativo medido é resultado: mAP público não garante transferência para o domínio denso.
+- Curva de treino A+B em `validation/results-ab-training.png`; validação local do A+B em `runs/detect/val-4/` (regenerável).
 
 ---
 

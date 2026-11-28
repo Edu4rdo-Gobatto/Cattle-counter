@@ -40,17 +40,16 @@ Execução sem chave:
 - `tune.py --model models/best_a.pt` mediu `gado.webm [0:644]`: **3,0 detecções/frame** (pico bruto 31), **0 confirmados / 12 IDs** em matching 0,90 e erro **−100%** contra o total humano 100. No grid: matching 0,70 → 0 / 16; 0,80 → 1 / 15; 0,90 → 0 / 12. CSV e cache têm sufixo `_mbest_a`.
 - A inspeção dos frames de referência mostra a queda de confiança fora do domínio: `yolo11ft` detectou 29/13/42 caixas nos frames 18/67/147; A detectou 0/22/5 com conf 0,15. O pico de caixas não é a mesma métrica que os animais simultâneos aceitos pelo tracker.
 - Decisão da Etapa 5 para A: manter `yolo11ft.pt` como modelo padrão. A vence no teste público, mas perde no erro da contagem do vídeo.
-- A+B: gerados 22 pseudo-rótulos a cada 30 frames de `gado.webm`, total de 362 caixas em 20 frames não vazios. A tentativa de treino local foi encerrada pelo limite de 120 s após 15/70 batches da primeira época. Não há pesos finais nem métricas de A+B; retomar no Colab ou em uma execução com várias horas disponíveis.
-- Curvas PR e matriz de confusão de A foram salvas por `yolo val` em `runs/detect/val-3/`. A curva de treino A está em `validation/results-a-training.png`.
-- `video-1.mp4` (576x1024, 468 frames): base 4,6 det/frame, 15 confirmados / 26 IDs / frag 1,73, pico 5, erro −25% vs total humano 20; A 1,4 det/frame, 2 / 8 / 4,00, pico 2, erro −90% (matching 0,90). Referência humana: frames 27→13, 121→12, 438→12; total distinto 20 em [0:468] (`validation/ground_truth.json`). Frames: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
+- A+B (treino concluído no Colab, T4, 30 épocas): `models/best_ab.pt` (19 MB), curva em `validation/results-ab-training.png`. Split test: **P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278** (base 0,061; A 0,652). `gado.webm [0:644]`: **23,3 det/frame, 129 confirmados / 178 IDs / frag 1,38, erro +29%** (igual à base; grid 0,70 → +40%/2,71; 0,80 → +40%/1,65). `video-1.mp4 [0:468]`: **3,8 det/frame, 8 / 32 / 4,00, erro −60%** (base −25%; grid 0,70 → −60%/6,12; 0,80 → −55%/4,33). CSVs/caches com sufixo `_mbest_ab`.
+- Curvas PR e matriz de confusão de A foram salvas por `yolo val` em `runs/detect/val-3/` (validação local do A+B em `runs/detect/val-4/`). As curvas de treino A e A+B estão em `validation/results-a-training.png` e `results-ab-training.png`.
+- `video-1.mp4` (576x1024, 468 frames): base 4,6 det/frame, 15 confirmados / 26 IDs / frag 1,73, pico 5, erro −25% vs total humano 20; A 1,4 det/frame, 2 / 8 / 4,00, pico 2, erro −90%; A+B 3,8 det/frame, 8 / 32 / 4,00, pico 5, erro −60% (matching 0,90). Referência humana: frames 27→13, 121→12, 438→12; total distinto 20 em [0:468] (`validation/ground_truth.json`). Frames: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
 
 ## 4. Próximos passos
 
-1. Retomar o treino A+B no Colab ou em uma execução local com tempo suficiente. O caminho de saída foi ajustado para `runs/train/ab/`.
-2. Avaliar `best.pt` de A+B no split test, em `gado.webm [0:644]` e em `video-1.mp4 [0:468]`, mantendo conf 0,15, IoU 0,60, matching 0,90 e tol 0. Não reutilizar caches de outros modelos. Referências humanas prontas: `gado.webm` 100 e `video-1.mp4` 20.
-3. Preencher a linha A+B em `docs/PLANO-TREINAMENTO.md`. A decisão do modelo padrão só muda se mAP e erro de contagem melhorarem.
-4. Faixa de erro para a apresentação: `gado.webm` +29% (100) e `video-1.mp4` −25% (20) na base; A com −100% e −90%. A+B precisa ser medido nos dois vídeos antes de generalizar.
-5. Fazer uma avaliação de referência em outro vídeo antes de apresentar uma faixa geral. `gado.webm` é apenas vídeo de desenvolvimento; `video-1.mp4` agora tem referência humana (20).
+1. A+B avaliado (Etapa 5: manter `yolo11ft.pt`; A+B empata no denso e perde no `video-1.mp4`). Treino e avaliação encerrados.
+2. Faixa de erro para a apresentação: base `gado.webm` +29% (100) e `video-1.mp4` −25% (20); A com −100% e −90%; A+B com +29% e −60%.
+3. Preencher a linha A+B em `docs/PLANO-TREINAMENTO.md` — feito.
+4. Fazer uma avaliação de referência em um terceiro vídeo antes de apresentar a faixa como geral. `gado.webm` é vídeo de desenvolvimento; `video-1.mp4` tem referência humana (20).
 
 ## Fora de escopo (regras do repo)
 

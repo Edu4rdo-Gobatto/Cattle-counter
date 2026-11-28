@@ -39,12 +39,12 @@ Legenda de prioridade:
 - [x] **Frames p/ referência humana do `gado.webm`.** Gerados `validation/gado_f00018.png`, `f00067.png`, `f00147.png`; contagens e total distinto registrados no `ground_truth.json`.
 - [x] **Dataset sem API key.** `Francesco/aerial-cows` (CC BY 4.0, 1084/299/340) baixado e convertido para YOLO.
 - [x] **Linha base e fine-tune A.** Avaliados no split test público. A teve mAP50 maior, mas erro −100% no vídeo, então o modelo padrão não mudou.
-- [ ] **A+B e avaliação final.** Treino A+B retomado em execução local (background, `runs/train/ab/`); referência humana de `video-1.mp4` pronta (20). Falta avaliar A+B no teste público, em `gado.webm` e em `video-1.mp4` quando o treino concluir.
+- [x] **A+B treinado no Colab (T4, 30 épocas) e avaliado.** `models/best_ab.pt` (19 MB): teste P 0,731/R 0,613/mAP50 0,637; `gado.webm` 129/178/1,38 +29% (igual à base); `video-1.mp4` 8/32/4,00 −60% (pior que a base). Decisão Etapa 5: manter `yolo11ft.pt`.
 
 ## P0: credibilidade
 
 - [x] **T1. Referência humana.** `validation/ground_truth.json` contém as contagens do `gado.webm` (frames 18, 67 e 147) e o total distinto estimado 100 em [0:644]. O vídeo oblíquo antigo não está mais disponível.
-- [ ] **T2. Plano de treinamento mínimo** (`docs/PLANO-TREINAMENTO.md`): A+B ainda precisa terminar e ser avaliado em teste público, `gado.webm` e `video-1.mp4`; referências humanas prontas (`gado.webm` 100, `video-1.mp4` 20).
+- [x] **T2. Plano de treinamento mínimo** (`docs/PLANO-TREINAMENTO.md`): A e A+B terminados e avaliados em teste público, `gado.webm` e `video-1.mp4`; referências humanas prontas (`gado.webm` 100, `video-1.mp4` 20). Decisão: manter a base.
 - [x] **T3. Atualizar apresentação e README.** Resultados atuais, limitações do teste de transferência e decisão da Etapa 5 documentados.
 - [x] **T4. Métrica de acerto em `validate.py`.**
   - Hoje `load_ground_truth()` usa o `max()` entre frames (o pico). Adicionar uma referência de **total distinto por vídeo** (chave separada no JSON) e fazer o `tune.py` reportar o erro contra ela.
