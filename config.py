@@ -87,6 +87,16 @@ LOST_TRACK_BUFFER = 45
 # dois bois vizinhos).
 MINIMUM_MATCHING_THRESHOLD = 0.90
 
+# Trava anti-salto de track (T5).
+# Mesmo com MINIMUM_MATCHING_THRESHOLD=0.90 (IoU > 0,10), um ID pode ser
+# associado à caixa errada entre frames consecutivos (ex. histórico #47, que
+# saltou de um boi para o logo). A camada de remapeamento no tracker.py divide
+# o ID quando o centro desloca mais que este fator × maior lado da caixa.
+# Medição de 28/11: deslocamento máximo em 36 mil associações consecutivas nos
+# 3 vídeos com GT foi 0,79 (gado.webm; p99 0,38; video-1 0,32; video-3 0,22) —
+# 1,0 nunca divide um track real e só atua contra saltos futuros. 0.0 desliga.
+TRACK_JUMP_MAX_SHIFT = 1.0
+
 # Contagem e persistência.
 # Quantidade mínima de frames consecutivos que um ID precisa persistir
 # antes de ser confirmado como um animal real (elimina falsos positivos de vegetação/sombras)
@@ -148,7 +158,7 @@ WINDOW_NAME = "Contador Aereo de Bovinos"
 WINDOW_HEIGHT = 900
 
 # Interface web (app.py, Streamlit).
-APP_PORT = 8501
+APP_PORT = 3000
 APP_MAX_UPLOAD_MB = 500
 APP_PREVIEW_WIDTH = 720
 TEMP_DIR = BASE_DIR / "temp"

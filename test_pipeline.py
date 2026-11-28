@@ -122,6 +122,74 @@ class TestReportQuartiles(unittest.TestCase):
         self.assertEqual(build_quartiles([], n=4), [])
 
 
+class TestJumpGuard(unittest.TestCase):
+    def _tracked(self, box, tid):
+        return sv.Detections(
+            xyxy=np.array([box], dtype=np.float32),
+            confidence=np.array([0.9]),
+            class_id=np.array([0]),
+            tracker_id=np.array([tid]),
+        )
+
+    def test_teleport_splits_id(self):
+        """Salto entre frames consecutivos ganha ID negativo novo."""
+        from tracker import CattleTracker
+
+        trk = CattleTracker(jump_max_shift=1.0)
+        trk._frame_index = 1
+        d1 = self._tracked((100, 100, 150, 150), 5)
+        trk._split_jumps(d1)
+        self.assertEqual(int(d1.tracker_id[0]), 5)
+        trk._frame_index = 2
+        d2 = self._tracked((400, 400, 450, 450), 5)
+        trk._split_jumps(d2)
+        self.assertEqual(int(d2.tracker_id[0]), -1)
+
+    def test_stable_track_keeps_id(self):
+        """Deslocamento pequeno mantém o ID original."""
+        from tracker import CattleTracker
+
+        trk = CattleTracker(jump_max_shift=1.0)
+        trk._frame_index = 1
+        trk._split_jumps(self._tracked((100, 100, 150, 150), 5))
+        trk._frame_index = 2
+        d2 = self._tracked((105, 100, 155, 150), 5)
+        trk._split_jumps(d2)
+        self.assertEqual(int(d2.tracker_id[0]), 5)
+        self.assertEqual(trk._remap, {})
+
+    def test_gap_reappearance_not_split(self):
+        """Reaparecimento após ausência não divide (reativação do ByteTrack)."""
+        from tracker import CattleTracker
+
+        trk = CattleTracker(jump_max_shift=1.0)
+        trk._frame_index = 1
+        trk._split_jumps(self._tracked((100, 100, 150, 150), 5))
+        trk._frame_index = 4
+        d2 = self._tracked((400, 400, 450, 450), 5)
+        trk._split_jumps(d2)
+        self.assertEqual(int(d2.tracker_id[0]), 5)
+
+    def test_disabled_guard_is_passthrough(self):
+        """Com jump_max_shift=0.0 o update não remapeia nada."""
+        from tracker import CattleTracker
+
+        trk = CattleTracker(jump_max_shift=0.0)
+        ids = set()
+        for x in (100, 200, 300):
+            out = trk.update(
+                sv.Detections(
+                    xyxy=np.array([[x, 100, x + 50, 150]], dtype=np.float32),
+                    confidence=np.array([0.9]),
+                    class_id=np.array([0]),
+                )
+            )
+            if out.tracker_id is not None and len(out.tracker_id):
+                ids.add(int(out.tracker_id[0]))
+        self.assertEqual(len(ids), 1)
+        self.assertEqual(trk._remap, {})
+
+
 class TestCattleSystem(unittest.TestCase):
 
     def setUp(self):

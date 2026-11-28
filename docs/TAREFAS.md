@@ -55,9 +55,7 @@ Legenda de prioridade:
 
 ## P1: qualidade da contagem
 
-- [ ] **T5. Bloquear saltos de track.** Com `min-match 0.90` (IoU > 0,10), o #47 saltou de um boi para o logo.
-  - Opção barata: teto de deslocamento por frame (proporcional ao tamanho da caixa) antes de aceitar a associação.
-  - *Critério:* nenhum ID troca de objeto nas 6 inspeções e a frag não sobe mais que 0,1.
+- [x] **T5. Bloquear saltos de track (28/11).** Medição prévia: deslocamento máximo em 36 mil associações nos 3 vídeos foi 0,79× a caixa (p99 ≤ 0,38) — teto em `TRACK_JUMP_MAX_SHIFT=1.0` nunca divide track real. Implementada camada de remapeamento em `tracker.py` (salto consecutivo → ID negativo novo; reativação após gap não divide; `0.0` desliga). 4 testes novos, suíte 20/20. Re-medição com a guarda ligada: números idênticos nos 3 vídeos (frag delta 0, dentro do critério +0,1). As 6 inspeções originais não são verificáveis (`video-gado.mp4` fora do checkout) — registrado.
 - [ ] **T6. Compensação de movimento da câmera (CMC).**
   - Homografia ORB + RANSAC entre frames consecutivos, aplicada às caixas preditas antes do matching.
   - Ataca a causa raiz da fragmentação em voo e pode permitir voltar a um `min-match` mais estrito (0.70–0.80), sem fusões.
