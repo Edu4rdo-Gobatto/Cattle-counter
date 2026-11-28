@@ -118,7 +118,7 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 | `video-gado.mp4` | Resultados históricos, não reproduzíveis neste checkout porque o arquivo não está disponível |
 | Ajuste distantes/agrupados (`conf 0,25`, `iou 0,60`) | +8–11% na contagem, mesma velocidade |
 | Calibração histórica do rastreador (`matching` 0,70 → 0,90) | fragmentação caiu nos vídeos de teste da época; o vídeo oblíquo não está mais disponível |
-| SAHI (`--slicing`) no `gado.webm` | 18,9 → 20,9 detecções/frame, ~1,9 s/frame |
+| SAHI (`--slicing`) no `gado.webm` | 18,9 → 20,9 detecções/frame, ~1,9 s/frame; nos frames de referência (38/12/47) devolve 43/46/124 caixas — duplica no denso, segue desligado |
 | Limitação restante | o erro de contagem varia por domínio; o fine-tune A no dataset público não transferiu para o vídeo denso |
 
 ---
