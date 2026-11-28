@@ -40,7 +40,7 @@ Legenda de prioridade:
 - [x] **Dataset sem API key.** `Francesco/aerial-cows` (CC BY 4.0, 1084/299/340) baixado e convertido para YOLO.
 - [x] **Linha base e fine-tune A.** Avaliados no split test público. A teve mAP50 maior, mas erro −100% no vídeo, então o modelo padrão não mudou.
 - [x] **A+B treinado no Colab (T4, 30 épocas) e avaliado.** `models/best_ab.pt` (19 MB): teste P 0,731/R 0,613/mAP50 0,637; `gado.webm` 129/178/1,38 +29% (igual à base); `video-1.mp4` 8/32/4,00 −60% (pior que a base). Decisão Etapa 5: manter `yolo11ft.pt`.
-- [x] **App web + núcleo compartilhado (28/11, reconciliado).** `pipeline.py` (laço + HUD), `main.py` virou CLI fino (reexporta `draw_hud`, flags intactas), `app.py` (Streamlit) + `report.py` (quartis Q1–Q4, PDF/CSV/JSON). Suíte 16/16 OK (2 testes novos de quartis).
+- [x] **App web + núcleo compartilhado (28/11, reconciliado).** `pipeline.py` (laço + HUD), `main.py` virou CLI fino (reexporta `draw_hud`, flags intactas), `app.py` (Streamlit) + `report.py` (quartis Q1–Q4, PDF/CSV/JSON). Suíte 22/22 OK (2 testes novos de quartis, 4 da trava, 2 de cache/vinheta).
 - [x] **Terceiro vídeo com GT (28/11).** `video-3.mp4` (2160x3840, 282 frames, 9s, nadir denso): frames 40→84, 87→84, 252→85; total distinto 85 em [0:282]. Base 89/96/1,08 +5% (melhor ponto da faixa); A 5/8/1,60 −94%; A+B 47/55/1,17 −45%. Faixa da base com 3 vídeos: −25% a +29%.
 
 ## P0: credibilidade
@@ -55,20 +55,17 @@ Legenda de prioridade:
 
 ## P1: qualidade da contagem
 
-- [x] **T5. Bloquear saltos de track (28/11).** Medição prévia: deslocamento máximo em 36 mil associações nos 3 vídeos foi 0,79× a caixa (p99 ≤ 0,38) — teto em `TRACK_JUMP_MAX_SHIFT=1.0` nunca divide track real. Implementada camada de remapeamento em `tracker.py` (salto consecutivo → ID negativo novo; reativação após gap não divide; `0.0` desliga). 4 testes novos, suíte 20/20. Re-medição com a guarda ligada: números idênticos nos 3 vídeos (frag delta 0, dentro do critério +0,1). As 6 inspeções originais não são verificáveis (`video-gado.mp4` fora do checkout) — registrado.
-- [ ] **T6. Compensação de movimento da câmera (CMC).**
-  - Homografia ORB + RANSAC entre frames consecutivos, aplicada às caixas preditas antes do matching.
-  - Ataca a causa raiz da fragmentação em voo e pode permitir voltar a um `min-match` mais estrito (0.70–0.80), sem fusões.
-  - *Critério:* menor erro vs. T1 do que o 0.90 atual.
-  - Depende de T1.
+- [x] **T5. Bloquear saltos de track (28/11).** Medição prévia: deslocamento máximo em 36 mil associações nos 3 vídeos foi 0,79× a caixa (p99 ≤ 0,38) — teto em `TRACK_JUMP_MAX_SHIFT=1.0` nunca divide track real. Implementada camada de remapeamento em `tracker.py` (salto consecutivo → ID negativo novo; reativação após gap não divide; `0.0` desliga). 4 testes novos, suíte 22/22. Re-medição com a guarda ligada: números idênticos nos 3 vídeos (frag delta 0, dentro do critério +0,1). As 6 inspeções originais não são verificáveis (`video-gado.mp4` fora do checkout) — registrado.
+- [ ] **T6. CMC — ESTACIONADO em 28/11.** Motivo: frag já está em 1,08–1,73, zero saltos medidos em 36 mil associações e o erro restante é do detector (caixa fundida, recall), não do tracker — CMC não cria detecção. Reabrir só se a fragmentação voltar a ser o gargalo.
+  - Ideia arquivada: homografia ORB + RANSAC entre frames consecutivos, aplicada às caixas preditas antes do matching.
 - [x] **T7. Recall em rebanho denso (28/11, medido nos 3 frames de referência do `gado.webm`, conf 0,15).** Humano 38/12/47 vs `imgsz 640`: 27/13/42 vs `imgsz 960`: 26/12/52 vs SAHI-640: 43/46/124. 960 não vence o 640 (empate no erro absoluto, ~2x mais lento); SAHI duplica caixas no denso (falta NMS entre fatias — follow-up, não default). Decisão: manter `imgsz 640` e `USE_SLICING=False`.
 - [x] **T8. `STREAK_GAP_TOLERANCE` por erro (28/11).** Grid tol 0,1,2 × matching 0,70/0,80/0,90 nos 2 vídeos (cache replay). `gado.webm`: em 0,90, 129→130→132 (+29→+30→+32%); em 0,70, +38→+59%. `video-1.mp4`: em 0,90, 15/15/15 (−25% fixo); em 0,70, −40→−30%, ainda pior que o 0,90. A tolerância só soma confirmações — com a base já supercontando o denso, a direção é errada. Decisão: manter `0`.
 
 ## P2: manutenção
 
-- [ ] **T9. Migrar o tracker** antes da `supervision` 0.31 (o `sv.ByteTrack` será removido): pacote `trackers`, ou o ByteTrack/BoT-SORT do Ultralytics. BoT-SORT já tem CMC embutido e pode resolver T6 junto.
-  - *Critério:* mesma reprodução de 56 / 89 ± 2 com o novo tracker, ou diferença explicada.
-- [x] **T10. Testes (28/11).** `--end-frame` (corte 491/644/ultrapassa/zero), borda com limiar real 15 (14 não confirma, 15 confirma) e regressão de `tune.evaluate()` com 2 tracks sintéticos estáveis (2 confirmados, frag 1,0). Suíte: 14/14 OK.
+- [ ] **T9. Migrar o tracker — ESTACIONADO em 28/11** (só reabrir ao atualizar a `supervision` para 0.31+, pois o `sv.ByteTrack` será removido). Candidatos: pacote `trackers` ou ByteTrack/BoT-SORT do Ultralytics (BoT-SORT já tem CMC embutido e resolveria o T6 junto).
+  - *Critério (quando reabrir):* mesma reprodução de 56 / 89 ± 2 com o novo tracker, ou diferença explicada.
+- [x] **T10. Testes.** `--end-frame`, borda com limiar real 15, regressão de `tune.evaluate()`, quartis, trava anti-salto, nome de cache e vinheta. Suíte atual: 22/22 OK.
 - [x] **T11. `gado.webm` declara 645 frames e decodifica 644 (28/11).** `detect_frames` devolve e grava o total DECODIFICADO sempre que a leitura bate no EOF (`start + lidos`); o nome do cache usa `decoded_window_limit` (frames lidos, nunca o declarado). `report`/`tune.py` já exibiam `len(detections)` e não mudaram. Teste `test_cache_name_uses_decoded_frame_count`. Suíte 22/22.
 - [x] **T12. Device automático (28/11):** `cuda` → `mps` → `cpu` em `config.py` (antes fixo em `cpu`; nesta máquina resolve para `cpu`).
 

@@ -1,6 +1,6 @@
 # Plano de execução — sem vídeo oficial + dataset (dentro do repo)
 
-Contexto: `video-gado.mp4` sumiu. Sem vídeo oficial, na apresentação serão testados vários vídeos ao vivo. `gado.webm` (1080x1920, 644 frames decodificados) é só vídeo de dev. Modelo atual: `models/yolo11ft.pt`. Testes: 14/14 OK. `train.py`, `pseudo_label.py`, `download_dataset.py`, `notebooks/treino_colab.ipynb`, `config.py §7 (TRAIN_*/PSEUDO_*)` já existem (Etapa 0 do T2 feita em 27/11).
+Contexto: `video-gado.mp4` sumiu. Sem vídeo oficial, na apresentação serão testados vários vídeos ao vivo. `gado.webm` (1080x1920, 644 frames decodificados) é só vídeo de dev. Modelo atual: `models/yolo11ft.pt`. Testes: 22/22 OK. `train.py`, `pseudo_label.py`, `download_dataset.py`, `notebooks/treino_colab.ipynb`, `config.py §7 (TRAIN_*/PSEUDO_*)` já existem (Etapa 0 do T2 feita em 27/11).
 
 ## 1. Sem vídeo fixo
 

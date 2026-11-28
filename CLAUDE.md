@@ -51,7 +51,7 @@ Os módulos estão **na raiz** do projeto:
 | `report.py` | Relatório em quartis (Q1–Q4): resumo, gráfico, thumbnails, CSV/JSON/PDF |
 | `validate.py` | Medição: `frames` (amostras p/ contagem manual), `report` (fragmentação por ID em CSV), `gt` (registra a referência manual) |
 | `tune.py` | Grid de parâmetros do ByteTrack sobre detecções cacheadas (não reroda o YOLO) |
-| `test_pipeline.py` | 20 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI, isolamento de cache, end-frame, borda 15f, regressão do tune, quartis e trava anti-salto) |
+| `test_pipeline.py` | 22 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI, isolamento de cache, end-frame, borda 15f, regressão do tune, quartis, trava anti-salto, nome de cache e vinheta) |
 | `generate_test_video.py` | Gera um vídeo sintético (elipses sobre fundo verde) |
 | `run.bat` | Roda `main.py` com o vídeo passado como argumento ou escolhe um arquivo disponível, incluindo `gado.webm` |
 
@@ -59,11 +59,11 @@ Os módulos estão **na raiz** do projeto:
 
 **Parâmetros principais (`config.py`):** `MODEL_WEIGHTS=models/yolo11ft.pt` (YOLOv11 especializado, 1 classe: `cow`), `CLASSES_OF_INTEREST=[0]`, `USE_SLICING=False` (`SLICE_SIZE=640`, `SLICE_OVERLAP=128`), `CONFIDENCE_THRESHOLD=0.15`, `IOU_THRESHOLD=0.60` (conf 0.15 calibrado em 18/11 contra a contagem humana), `TRACK_ACTIVATION_THRESHOLD=0.30`, `LOST_TRACK_BUFFER=45`, `MINIMUM_MATCHING_THRESHOLD=0.90` (0.70 era estrito demais — ver calibração de 04/11), `STREAK_GAP_TOLERANCE=0` (medido por erro em 28/11, T8), `TRACK_JUMP_MAX_SHIFT=1.0` (trava anti-salto, T5: teto medido, zero divisões nos 3 vídeos), `STATIC_TRACK_MAX_SPREAD=10` / `STATIC_TRACK_MIN_FRAMES=100` (filtro de objeto fixo na tela, ver 18/11), `INFERENCE_IMAGE_SIZE=640`, `DEVICE` automático (`cuda` → `mps` → `cpu`), `CPU_NUM_THREADS` = metade de `os.cpu_count()`, `SHOW_WINDOW=False`, app web na porta 3000 (`.streamlit/config.toml`; `APP_PORT` só documenta). Para voltar ao COCO: `MODEL_WEIGHTS="yolov8n.pt"` e `CLASSES_OF_INTEREST=[18, 19]`.
 
-### Estado atualizado (27/11/2026)
+### Estado atualizado (28/11/2026)
 
 * Vídeo de desenvolvimento: `gado.webm`, 644 frames decodificados. `video-gado.mp4` não está mais no checkout.
 * Referência humana em `validation/ground_truth.json`: `gado.webm` 18→38, 67→12, 147→47, total 100 em `[0:644]`; `video-1.mp4` 27→13, 121→12, 438→12, total 20 em `[0:468]`; `video-3.mp4` 40→84, 87→84, 252→85, total 85 em `[0:282]`.
-* Testes atuais: 20/20 passaram.
+* Testes atuais: 22/22 passaram.
 * Resultado padronizado da base: `gado.webm` 129 confirmados / 184 IDs / frag 1,43, erro +29% contra 100; `video-1.mp4` 15 / 26 / 1,73, erro −25% contra 20; `video-3.mp4` 89 / 96 / 1,08, erro +5% contra 85 (melhor ponto).
 * Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; `gado.webm` 3,0 det/frame, 0 confirmados (−100%); `video-1.mp4` 2 / 8 / 4,00 (−90%); `video-3.mp4` 5 / 8 / 1,60 (−94%). Não adotar.
 * Fine-tune A+B (`models/best_ab.pt`, Colab T4, 30 épocas): P 0,731 / R 0,613 / mAP50 0,637 / mAP50-95 0,278 no teste; `gado.webm` 23,3 det/frame, 129 / 178 / 1,38, erro +29% (igual à base); `video-1.mp4` 8 / 32 / 4,00, erro −60%; `video-3.mp4` 47 / 55 / 1,17, erro −45% (pior que a base nos dois). Não adotar.
@@ -121,7 +121,7 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * **Falso positivo sistêmico:** a marca d'água do TikTok é detectada e confirma (ID #38, 1 px de deslocamento em 339 frames). `counter.static_track_ids()` descarta IDs com centro variando ≤ 10 px em ≥ 100 frames. Resultado final: **66 confirmados / erro −6% / frag 1,35** (`--end-frame 491`).
 * **`tune.py`:** usa `total_distinct` quando a execução cobre a mesma faixa da referência, senão avisa e usa o pico; ganhou `--end-frame`; coluna nova `est` (descartados) e CSV com o `conf` no nome.
 * **Vídeo denso (`gado.webm`, 644 frames):** `conf 0,15` → **132 confirmados / 181 IDs / frag 1,37** (antes 128 / 182 / 1,42); nenhum objeto fixo descartado. O ganho do limiar baixo é do vídeo oblíquo, onde o animal é pequeno.
-* **Testes:** 20/20 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache; T10 cobre end-frame, borda 15f e regressão do tune; `TestReportQuartiles` cobre os quartis; `TestJumpGuard` cobre a trava anti-salto).
+* **Testes:** 22/22 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache; T10 cobre end-frame, borda 15f e regressão do tune; `TestReportQuartiles` cobre os quartis; `TestJumpGuard` cobre a trava anti-salto; T11/T15 cobrem nome de cache e vinheta).
 
 ### Já resolvido (commit `ffd5699` e ajustes seguintes)
 * ~~`CLASSES_OF_INTEREST = [18, 19]`~~ (histórico COCO): agora `[0]` com o modelo especializado.
@@ -136,7 +136,7 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 1. **Treino A+B:** concluído e avaliado (Etapa 5: manter a base; +29%/−60%/−45% não vencem +29%/−25%/+5%).
 2. **Erro de contagem:** base com +29% (`gado.webm` 100), −25% (`video-1.mp4` 20) e +5% (`video-3.mp4` 85). O total continua estimado, pois fragmentos de ID podem não confirmar ou confirmar mais de uma vez.
 3. **Generalização:** faixa com 3 pontos (`video-3.mp4` feito, total 85) — base −25% a +29%, melhor +5%. Suficiente para a apresentação; novos vídeos entram como folga.
-4. **Migrar o tracker** antes de atualizar a `supervision` para a 0.31+.
+4. **Migrar o tracker — estacionado:** só ao atualizar a `supervision` para 0.31+ (pinada em `<0.31.0`, funcionando).
 5. `video-gado.mp4` não está no checkout; os resultados oblíquos antigos são históricos e não reproduzíveis neste momento.
 6. `saida.mp4` e `yolov8n.pt` na raiz são artefatos antigos, ignorados pelo git.
 
