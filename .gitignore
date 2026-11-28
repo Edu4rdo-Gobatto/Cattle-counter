@@ -31,6 +31,7 @@ data/output/
 cache/
 validation/*.png
 !validation/results-a-training.png
+!validation/results-ab-training.png
 
 # Treino (pesos gerados e datasets baixados são regeneráveis)
 runs/
