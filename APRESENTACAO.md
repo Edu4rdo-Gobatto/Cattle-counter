@@ -77,7 +77,7 @@ Abre a janela com o tracking ao vivo. Controles: **[ESPAÇO]** pausa, **[F]** te
 **Passo a passo manual:**
 ```powershell
 .venv\Scripts\activate                                                # 1. ativa o ambiente Python
-python -m unittest test_pipeline -v                                   # 2. testes automáticos (10 testes)
+python -m unittest test_pipeline -v                                   # 2. testes automáticos (14 testes)
 python main.py --input gado.webm --output resultado.mp4 --show        # 3. processa e exibe
 ```
 
@@ -106,9 +106,10 @@ python main.py --input gado.webm --output resultado.mp4 --show        # 3. proce
 
 | Teste | Resultado |
 | :--- | :--- |
-| Testes automáticos | **10 de 10 passaram** |
+| Testes automáticos | **14 de 14 passaram** |
 | Modelo especializado `yolo11ft.pt` (YOLOv11, transfer learning) | ~8x mais detecções que o `yolov8n` no vídeo denso |
 | `gado.webm` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **129 confirmados / 184 IDs / frag 1,43**, contra 100 distintos na referência humana: erro **+29%**; 19,7 detecções/frame |
+| `video-1.mp4` com `yolo11ft.pt`, conf 0,15, matching 0,90 | **15 confirmados / 26 IDs / frag 1,73**, contra 20 distintos: erro **−25%**; pico tracker 5 |
 | Fine-tune A (`best_a.pt`) no teste público | P 0,760 / R 0,607 / mAP50 0,652; no `gado.webm`, 3,0 detecções/frame e 0 confirmados no matching 0,90 |
 | Decisão do modelo | `best_a.pt` não foi adotado: ganhou no teste público, mas teve erro −100% no vídeo; `yolo11ft.pt` permanece padrão |
 | `video-gado.mp4` | Resultados históricos, não reproduzíveis neste checkout porque o arquivo não está disponível |
@@ -140,7 +141,7 @@ O COCO identifica os Nelore (gado branco) como `sheep` e, em voo alto, quase nã
 No vídeo de desenvolvimento `gado.webm`, a referência humana estima 100 animais distintos. A configuração padrão confirma 129 IDs, erro de **+29%**. Nos três quadros de referência, as contagens humanas são 38, 12 e 47; o detector base encontrou 29, 13 e 42 caixas. Caixa não equivale necessariamente a um animal, pois pode cobrir mais de um bovino ou conter duplicatas. O fine-tune A não resolveu esse domínio: confirmou zero IDs no matching 0,90. Portanto o resultado é uma estimativa, não uma contagem exata.
 
 **"Como vocês sabem que a contagem está certa?"**
-Usamos a referência humana em `validation/ground_truth.json`: três contagens de quadro e uma estimativa de 100 animais distintos no `gado.webm`. O modelo padrão erra +29% nesse vídeo. Essa referência é específica ao vídeo de desenvolvimento e não prova a precisão em outros voos. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
+Usamos a referência humana em `validation/ground_truth.json`: três contagens de quadro e uma estimativa de 100 animais distintos no `gado.webm` (+29% na base) e três contagens mais total 20 no `video-1.mp4` (−25% na base). A faixa −25% a +29% vale nesses dois vídeos, não como garantia geral. A avaliação no split test público mede detecção por caixa, não a contagem de animais únicos no vídeo.
 
 **"Roda em tempo real?"**
 Na CPU do notebook, a ~5 FPS com o modelo especializado (o vídeo tem 30 FPS): processa em cerca de 6× o tempo do vídeo. O código já aceita GPU (CUDA), basta trocar `DEVICE` em [config.py:21](config.py#L21), e com GPU passaria do tempo real. Para contar um rebanho, processar depois do voo é suficiente.
@@ -152,7 +153,7 @@ Criamos um medidor (`validate.py report`): ele roda o rastreamento e conta, para
 IoU (*Intersection over Union*) mede quanto duas caixas se sobrepõem. O NMS (*Non-Maximum Suppression*) usa o IoU para apagar caixas duplicadas sobre o mesmo animal e deixar só a de maior confiança.
 
 **"Como vocês garantem que o código funciona?"**
-Com testes automáticos em [test_pipeline.py](test_pipeline.py): persistência (só conta após 15 quadros), reset da persistência quando o ID some, ruído (2 quadros não conta), giro de 360° (3 animais por 50 quadros = 3, não 150), objeto fixo na tela (marca d'água sai do total), HUD, SAHI e isolamento do cache por modelo. Hoje são **10 testes, todos passando**.
+Com testes automáticos em [test_pipeline.py](test_pipeline.py): persistência (só conta após 15 quadros), reset da persistência quando o ID some, ruído (2 quadros não conta), giro de 360° (3 animais por 50 quadros = 3, não 150), objeto fixo na tela (marca d'água sai do total), HUD, SAHI, isolamento do cache por modelo, corte `--end-frame`, borda de 15 frames e regressão do `tune.evaluate()`. Hoje são **14 testes, todos passando**.
 
 **"Por que separar em vários arquivos?"**
 Cada arquivo tem uma responsabilidade. Para trocar o modelo, mexemos só no detector. Para trocar a regra de contagem, só no counter. Isso facilita testar, manter e evoluir o código.

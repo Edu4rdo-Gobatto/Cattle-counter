@@ -20,5 +20,16 @@
       644
     ],
     "note": "estimado assistindo o video inteiro"
+  },
+  "video-1.mp4": {
+    "27": 13,
+    "121": 12,
+    "438": 12,
+    "total_distinct": 20,
+    "total_distinct_frames": [
+      0,
+      468
+    ],
+    "note": "estimado assistindo"
   }
 }

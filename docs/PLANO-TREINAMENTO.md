@@ -102,11 +102,22 @@ O `best_a.pt` foi validado no split test localmente. Na avaliação de vídeo, o
 
 O aumento de mAP no dataset público não se transferiu para o vídeo de desenvolvimento. O fine-tune A não substitui o modelo padrão.
 
-Para A+B, foram gerados pseudo-rótulos de 22 frames de `gado.webm` com `PSEUDO_CONF=0.5`: 362 caixas em 20 frames não vazios. O treino local foi interrompido pelo limite de execução após 15/70 batches da primeira época; nessa CPU, 30 épocas exigiriam algumas horas. Não há `best_ab.pt` nem métricas de A+B. Retomar no Colab ou em uma execução com tempo suficiente. Os pseudo-rótulos são usados apenas no treino; a avaliação continua no split test público e contra a referência humana do vídeo.
+### Avaliação em `video-1.mp4` (com referência humana)
+
+Vídeo 576x1024 vertical, 468 frames a 30 FPS. Mesmo protocolo (conf 0,15, IoU 0,60, matching 0,90, tol 0). Referência humana em `validation/ground_truth.json`: frames 27→13, 121→12, 438→12; total distinto 20 em [0:468].
+
+| Modelo | det/frame | Confirmados / IDs / frag | Pico tracker | Erro vs. 20 |
+|---|---|---|---|---|
+| `yolo11ft` (base) | 4,6 | 15 / 26 / 1,73 | 5 | −25% |
+| Fine-tune A (`best_a.pt`) | 1,4 | 2 / 8 / 4,00 | 2 | −90% |
+
+Grid completo em `validation/tune_video-1_f0_468_c0.15.csv` (base: 0,70 → 12/40/3,33/−40%; 0,80 → 16/30/1,88/−20%; 0,90 → 15/26/1,73/−25%) e `validation/tune_video-1_f0_468_c0.15_mbest_a.csv` (A: 0,70 → 1/10/10,00/−95%; 0,80 → 2/10/5,00/−90%; 0,90 → 2/8/4,00/−90%). Frames de referência: `validation/video-1_f00027.png`, `f00121.png`, `f00438.png`.
+
+Para A+B, foram gerados pseudo-rótulos de 22 frames de `gado.webm` com `PSEUDO_CONF=0.5`: 362 caixas em 20 frames não vazios. O treino A+B foi retomado em execução local em background (`runs/train/ab/`, 30 épocas, CPU); não há `best_ab.pt` nem métricas até concluir. Os pseudo-rótulos são usados apenas no treino; a avaliação continua no split test público e contra as referências humanas (`gado.webm` 100, `video-1.mp4` 20).
 
 Crédito do dataset: "aerial-cows from Roboflow 100 (Roboflow Universe), CC BY 4.0."
 
-As curvas PR e a matriz de confusão da validação local de A estão em `runs/detect/val-3/` e são regeneráveis. Os gráficos do treino A (`results.png`) não vieram junto com o checkpoint do Colab.
+As curvas PR e a matriz de confusão da validação local de A estão em `runs/detect/val-3/` e são regeneráveis. A curva de treino A trazida do Colab está em `validation/results-a-training.png`.
 
 ### Etapa 5: decisão
 

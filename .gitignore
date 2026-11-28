@@ -30,6 +30,7 @@ data/output/
 # ground_truth.json são mantidos por serem evidência dos experimentos)
 cache/
 validation/*.png
+!validation/results-a-training.png
 
 # Treino (pesos gerados e datasets baixados são regeneráveis)
 runs/

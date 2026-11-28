@@ -13,8 +13,22 @@ INPUT_VIDEO_PATH = BASE_DIR / "input_video.mp4"
 OUTPUT_VIDEO_PATH = BASE_DIR / "output_annotated_video.mp4"
 
 # Hardware e inferência.
-# 'cpu' para execução nativa no Ryzen 7
-DEVICE = "cpu"
+# Automático: usa GPU quando disponível (CUDA, depois MPS), senão CPU.
+def _default_device() -> str:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return "cuda"
+        mps = getattr(getattr(torch, "backends", None), "mps", None)
+        if mps is not None and mps.is_available():
+            return "mps"
+    except Exception:
+        pass
+    return "cpu"
+
+
+DEVICE = _default_device()
 
 # Núcleos dedicados à inferência PyTorch (metade dos threads lógicos ~ núcleos físicos)
 CPU_NUM_THREADS = max(1, (os.cpu_count() or 2) // 2)

@@ -34,6 +34,79 @@ class TestValidationCache(unittest.TestCase):
         )
 
 
+class TestEndFrameCut(unittest.TestCase):
+    @staticmethod
+    def effective_total(total_frames: int, end_frame) -> int:
+        # Mesma regra de main.py: corta só se 0 < end_frame < total_frames.
+        if end_frame is not None and 0 < end_frame < total_frames:
+            return end_frame
+        return total_frames
+
+    def test_end_frame_limits_processing(self):
+        self.assertEqual(self.effective_total(644, 491), 491)
+        self.assertEqual(self.effective_total(644, None), 644)
+        self.assertEqual(self.effective_total(644, 644), 644)
+        self.assertEqual(self.effective_total(644, 999), 644)
+        self.assertEqual(self.effective_total(644, 0), 644)
+
+    def test_end_frame_default_matches_config(self):
+        self.assertIsNone(config.END_FRAME)
+
+
+class TestLongPersistenceBoundary(unittest.TestCase):
+    def test_fifteen_frame_boundary_with_real_threshold(self):
+        """Borda com o limiar real (15): 14 não confirma, 15 confirma."""
+        counter = CattleCounter(
+            frame_width=1280,
+            frame_height=720,
+            min_persistence=15,
+        )
+        dets = sv.Detections(
+            xyxy=np.array([[100, 100, 150, 150]], dtype=np.float32),
+            confidence=np.array([0.85]),
+            tracker_id=np.array([10]),
+        )
+        for _ in range(14):
+            counts = counter.update(dets)
+            self.assertEqual(counts["confirmed_unique_total"], 0)
+        counts = counter.update(dets)
+        self.assertEqual(counts["confirmed_unique_total"], 1)
+
+
+class TestTuneEvaluateRegression(unittest.TestCase):
+    def test_evaluate_confirms_stable_tracks(self):
+        """Regressão de tune.evaluate() com detecções sintéticas fixas."""
+        from tune import evaluate
+
+        detections = []
+        for i in range(20):
+            # Dois animais com deslocamento pequeno e constante (track estável).
+            detections.append(
+                sv.Detections(
+                    xyxy=np.array([
+                        [100 + i, 100, 150 + i, 150],
+                        [300, 300 + i, 350, 350 + i],
+                    ], dtype=np.float32),
+                    confidence=np.array([0.9, 0.88]),
+                    class_id=np.array([0, 0]),
+                )
+            )
+        result = evaluate(
+            detections,
+            fps=30,
+            width=1280,
+            height=720,
+            activation=0.30,
+            matching=0.90,
+            lost_buffer=45,
+            min_persistence=15,
+            tolerance=0,
+        )
+        self.assertEqual(result["confirmed"], 2)
+        self.assertEqual(result["total_ids"], 2)
+        self.assertAlmostEqual(result["frag"], 1.0)
+
+
 class TestCattleSystem(unittest.TestCase):
 
     def setUp(self):

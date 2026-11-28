@@ -48,7 +48,7 @@ Os módulos estão **na raiz** do projeto:
 | `main.py` | Orquestra o pipeline, desenha o HUD e grava o vídeo anotado (`argparse`: `--input --output --model --enable-linezone --show --slicing --conf --iou --imgsz --track-act --min-match --streak-tol`) |
 | `validate.py` | Medição: `frames` (amostras p/ contagem manual), `report` (fragmentação por ID em CSV), `gt` (registra a referência manual) |
 | `tune.py` | Grid de parâmetros do ByteTrack sobre detecções cacheadas (não reroda o YOLO) |
-| `test_pipeline.py` | 10 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI e isolamento de cache por modelo) |
+| `test_pipeline.py` | 14 testes `unittest` (contador, persistência, ruído, giro 360°, objeto fixo na tela, HUD, SAHI, isolamento de cache, end-frame, borda 15f e regressão do tune) |
 | `generate_test_video.py` | Gera um vídeo sintético (elipses sobre fundo verde) |
 | `run.bat` | Roda `main.py` com o vídeo passado como argumento ou escolhe um arquivo disponível, incluindo `gado.webm` |
 
@@ -60,7 +60,7 @@ Os módulos estão **na raiz** do projeto:
 
 * Vídeo de desenvolvimento: `gado.webm`, 644 frames decodificados. `video-gado.mp4` não está mais no checkout.
 * Referência humana em `validation/ground_truth.json`: frames 18→38, 67→12, 147→47; total distinto estimado 100 em `[0:644]`.
-* Testes atuais: 10/10 passaram.
+* Testes atuais: 14/14 passaram.
 * Resultado padronizado da base no vídeo completo: 19,7 detecções/frame, 129 confirmados / 184 IDs / fragmentação 1,43, erro +29% contra 100.
 * Fine-tune A (`models/best_a.pt`): P 0,760 / R 0,607 / mAP50 0,652 / mAP50-95 0,282 no split test público; no vídeo de desenvolvimento, 3,0 detecções/frame, 0 confirmados e 12 IDs no matching 0,90. Não adotar.
 * `config.MODEL_WEIGHTS` permanece em `models/yolo11ft.pt`. A decisão só muda se uma variante ganhar no teste público e no erro de contagem do vídeo.
@@ -117,7 +117,7 @@ Relatório completo: `validation/RELATORIO-VALIDACAO.md`. Tarefas: `docs/TAREFAS
 * **Falso positivo sistêmico:** a marca d'água do TikTok é detectada e confirma (ID #38, 1 px de deslocamento em 339 frames). `counter.static_track_ids()` descarta IDs com centro variando ≤ 10 px em ≥ 100 frames. Resultado final: **66 confirmados / erro −6% / frag 1,35** (`--end-frame 491`).
 * **`tune.py`:** usa `total_distinct` quando a execução cobre a mesma faixa da referência, senão avisa e usa o pico; ganhou `--end-frame`; coluna nova `est` (descartados) e CSV com o `conf` no nome.
 * **Vídeo denso (`gado.webm`, 644 frames):** `conf 0,15` → **132 confirmados / 181 IDs / frag 1,37** (antes 128 / 182 / 1,42); nenhum objeto fixo descartado. O ganho do limiar baixo é do vídeo oblíquo, onde o animal é pequeno.
-* **Testes:** 10/10 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache por modelo).
+* **Testes:** 14/14 OK (`test_static_overlay_discarded_from_total` cobre o filtro de objeto fixo; `test_model_variants_use_separate_detection_caches` cobre o isolamento de cache por modelo; T10 cobre end-frame, borda 15f e regressão do tune).
 
 ### Já resolvido (commit `ffd5699` e ajustes seguintes)
 * ~~`CLASSES_OF_INTEREST = [18, 19]`~~ (histórico COCO): agora `[0]` com o modelo especializado.

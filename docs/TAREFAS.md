@@ -28,6 +28,8 @@ Legenda de prioridade:
 - [x] **T2, referência do `gado.webm`.** Frames 18→38, 67→12, 147→47; total distinto estimado 100 em [0:644]. Registrado em `validation/ground_truth.json`.
 - [x] **T2, pseudo-rótulos A+B gerados.** 22 frames amostrados, 362 caixas em 20 frames não vazios.
 - [x] **T3.** `APRESENTACAO.md` e `README.md` atualizados com o fine-tune A, a queda no vídeo de desenvolvimento e a decisão de manter `yolo11ft.pt`.
+- [x] **T2, curva de treino A guardada.** `validation/results-a-training.png` trazido do Colab (exceção no `.gitignore`; demais PNGs de validação continuam ignorados).
+- [x] **T2, avaliação em `video-1.mp4` (com referência humana).** 576x1024, 468 frames. Base: 15 confirmados / 26 IDs / frag 1,73, pico 5, erro −25% vs total 20. A: 2 / 8 / 4,00, pico 2, erro −90%. Referência registrada: frames 27→13, 121→12, 438→12; total distinto 20 em [0:468].
 - [x] **Demo sem `video-gado.mp4`.** `run.bat`/`run.sh` agora aceitam `gado.webm` como reserva (o `.mp4` não está na pasta).
 - [x] **`.gitignore`.** Adicionado `runs/` (pesos gerados do treino).
 
@@ -37,12 +39,12 @@ Legenda de prioridade:
 - [x] **Frames p/ referência humana do `gado.webm`.** Gerados `validation/gado_f00018.png`, `f00067.png`, `f00147.png`; contagens e total distinto registrados no `ground_truth.json`.
 - [x] **Dataset sem API key.** `Francesco/aerial-cows` (CC BY 4.0, 1084/299/340) baixado e convertido para YOLO.
 - [x] **Linha base e fine-tune A.** Avaliados no split test público. A teve mAP50 maior, mas erro −100% no vídeo, então o modelo padrão não mudou.
-- [ ] **A+B e gráficos do treino A.** A tentativa local parou após 15/70 batches da primeira época por limite de tempo; retomar no Colab ou em execução com várias horas. O `results.png` de A não veio do Colab; as curvas PR e matriz de confusão da validação local estão em `runs/detect/val-3/`.
+- [ ] **A+B e avaliação final.** Treino A+B retomado em execução local (background, `runs/train/ab/`); referência humana de `video-1.mp4` pronta (20). Falta avaliar A+B no teste público, em `gado.webm` e em `video-1.mp4` quando o treino concluir.
 
 ## P0: credibilidade
 
 - [x] **T1. Referência humana.** `validation/ground_truth.json` contém as contagens do `gado.webm` (frames 18, 67 e 147) e o total distinto estimado 100 em [0:644]. O vídeo oblíquo antigo não está mais disponível.
-- [ ] **T2. Plano de treinamento mínimo** (`docs/PLANO-TREINAMENTO.md`): A+B ainda precisa terminar e ser avaliado; falta recuperar `results.png` do treino A, se disponível.
+- [ ] **T2. Plano de treinamento mínimo** (`docs/PLANO-TREINAMENTO.md`): A+B ainda precisa terminar e ser avaliado em teste público, `gado.webm` e `video-1.mp4`; referências humanas prontas (`gado.webm` 100, `video-1.mp4` 20).
 - [x] **T3. Atualizar apresentação e README.** Resultados atuais, limitações do teste de transferência e decisão da Etapa 5 documentados.
 - [x] **T4. Métrica de acerto em `validate.py`.**
   - Hoje `load_ground_truth()` usa o `max()` entre frames (o pico). Adicionar uma referência de **total distinto por vídeo** (chave separada no JSON) e fazer o `tune.py` reportar o erro contra ela.
@@ -69,17 +71,14 @@ Legenda de prioridade:
 
 - [ ] **T9. Migrar o tracker** antes da `supervision` 0.31 (o `sv.ByteTrack` será removido): pacote `trackers`, ou o ByteTrack/BoT-SORT do Ultralytics. BoT-SORT já tem CMC embutido e pode resolver T6 junto.
   - *Critério:* mesma reprodução de 56 / 89 ± 2 com o novo tracker, ou diferença explicada.
-- [ ] **T10. Testes.**
-  - Teste do `--end-frame`.
-  - Teste de borda com > 15 frames: o caso de 10 frames é trivial.
-  - Teste de regressão do `tune.evaluate()` com detecções sintéticas fixas.
+- [x] **T10. Testes (28/11).** `--end-frame` (corte 491/644/ultrapassa/zero), borda com limiar real 15 (14 não confirma, 15 confirma) e regressão de `tune.evaluate()` com 2 tracks sintéticos estáveis (2 confirmados, frag 1,0). Suíte: 14/14 OK.
 - [ ] **T11. `gado.webm` declara 645 frames e decodifica 644.** Usar os frames lidos no resumo e no nome do cache.
-- [ ] **T12. Device automático:** `cuda` → `mps` → `cpu` no `config.py` (hoje fixo em `cpu`).
+- [x] **T12. Device automático (28/11):** `cuda` → `mps` → `cpu` em `config.py` (antes fixo em `cpu`; nesta máquina resolve para `cpu`).
 
 ## P3: acabamento
 
 - [ ] **T13. Migração para `src/`** (arquitetura alvo do `CLAUDE.md` §5). Combinar antes; preservar a lógica de persistência.
-- [ ] **T14. README:** remover o texto de "squad/agentes" e citar `CPU_NUM_THREADS` (metade de `os.cpu_count()`) em vez de `set_num_threads(8)`.
+- [x] **T14. README (28/11):** verificado — sem texto de "squad/agentes" e já cita `CPU_NUM_THREADS` (metade de `os.cpu_count()`).
 - [ ] **T15. Recorte automático de vinheta**, opcional: detectar frames sem pasto (brilho/verde médio) em vez de exigir `--end-frame` manual.
 
 ## Ordem sugerida

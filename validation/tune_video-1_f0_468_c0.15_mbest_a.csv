@@ -1,0 +1,4 @@
+activation,matching,tol,confirmed,raw,static,total_ids,frag,peak,fragments,junk
+0.3,0.7,0,1,1,0,10,10.0,2,5,4
+0.3,0.8,0,2,2,0,10,5.0,2,5,3
+0.3,0.9,0,2,2,0,8,4.0,2,4,1
