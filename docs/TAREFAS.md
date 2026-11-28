@@ -69,14 +69,14 @@ Legenda de prioridade:
 - [ ] **T9. Migrar o tracker** antes da `supervision` 0.31 (o `sv.ByteTrack` será removido): pacote `trackers`, ou o ByteTrack/BoT-SORT do Ultralytics. BoT-SORT já tem CMC embutido e pode resolver T6 junto.
   - *Critério:* mesma reprodução de 56 / 89 ± 2 com o novo tracker, ou diferença explicada.
 - [x] **T10. Testes (28/11).** `--end-frame` (corte 491/644/ultrapassa/zero), borda com limiar real 15 (14 não confirma, 15 confirma) e regressão de `tune.evaluate()` com 2 tracks sintéticos estáveis (2 confirmados, frag 1,0). Suíte: 14/14 OK.
-- [ ] **T11. `gado.webm` declara 645 frames e decodifica 644.** Usar os frames lidos no resumo e no nome do cache.
+- [x] **T11. `gado.webm` declara 645 frames e decodifica 644 (28/11).** `detect_frames` devolve e grava o total DECODIFICADO sempre que a leitura bate no EOF (`start + lidos`); o nome do cache usa `decoded_window_limit` (frames lidos, nunca o declarado). `report`/`tune.py` já exibiam `len(detections)` e não mudaram. Teste `test_cache_name_uses_decoded_frame_count`. Suíte 22/22.
 - [x] **T12. Device automático (28/11):** `cuda` → `mps` → `cpu` em `config.py` (antes fixo em `cpu`; nesta máquina resolve para `cpu`).
 
 ## P3: acabamento
 
 - [ ] **T13. Migração para `src/`** (arquitetura alvo do `CLAUDE.md` §5). Combinar antes; preservar a lógica de persistência.
 - [x] **T14. README (28/11):** verificado — sem texto de "squad/agentes" e já cita `CPU_NUM_THREADS` (metade de `os.cpu_count()`).
-- [ ] **T15. Recorte automático de vinheta**, opcional: detectar frames sem pasto (brilho/verde médio) em vez de exigir `--end-frame` manual.
+- [x] **T15. Recorte automático de vinheta (28/11, opt-in).** `frame_is_pasture` (ExG + brilho), `trailing_pasture_cut` e `suggest_end_frame` (1 amostra a cada 30) em `validate.py`; `--auto-end-frame` em `main.py` (default desligado, `--end-frame` explícito tem prioridade) + 5 parâmetros `VIGNETTE_*` em `config.py`. Teste `test_vignette_detection_on_synthetic_frames` (preto/branco/verde). Suíte 22/22.
 
 ## Ordem sugerida
 

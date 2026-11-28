@@ -12,6 +12,7 @@ import cv2
 
 import config
 from pipeline import PipelineParams, draw_hud, stream_pipeline
+from validate import suggest_end_frame
 
 # Reexportado para compatibilidade (testes importam draw_hud de main).
 __all__ = ["draw_hud", "process_video"]
@@ -145,8 +146,18 @@ if __name__ == "__main__":
     parser.add_argument("--min-match", type=float, default=config.MINIMUM_MATCHING_THRESHOLD)
     parser.add_argument("--streak-tol", type=int, default=config.STREAK_GAP_TOLERANCE)
     parser.add_argument("--end-frame", type=int, default=config.END_FRAME)
+    parser.add_argument("--auto-end-frame", action="store_true", default=config.AUTO_END_FRAME,
+                        help="Detecta a vinheta final (trecho sem pasto) e usa como --end-frame.")
 
     args = parser.parse_args()
+    end_frame = args.end_frame
+    if args.auto_end_frame:
+        if end_frame is not None:
+            print("[Auto] --end-frame explícito tem prioridade; detecção automática ignorada.")
+        else:
+            suggested = suggest_end_frame(Path(args.input))
+            if suggested is not None:
+                end_frame = suggested
     process_video(
         input_path=Path(args.input),
         output_path=Path(args.output),
@@ -160,5 +171,5 @@ if __name__ == "__main__":
         track_activation=args.track_act,
         min_matching=args.min_match,
         streak_tolerance=args.streak_tol,
-        end_frame=args.end_frame,
+        end_frame=end_frame,
     )

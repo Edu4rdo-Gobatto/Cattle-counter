@@ -16,7 +16,12 @@ import config
 from counter import CattleCounter
 from tracker import CattleTracker
 from main import draw_hud
-from validate import cache_path
+from validate import (
+    cache_path,
+    decoded_window_limit,
+    frame_is_pasture,
+    trailing_pasture_cut,
+)
 
 
 class TestValidationCache(unittest.TestCase):
@@ -32,6 +37,36 @@ class TestValidationCache(unittest.TestCase):
         self.assertEqual(
             fine_tuned.name, "gado_f0_644_c0.15_i0.60_s640_mbest_a.npz"
         )
+
+
+class TestDecodedFrameCount(unittest.TestCase):
+    def test_cache_name_uses_decoded_frame_count(self):
+        """T11: gado.webm declara 645 mas decodifica 644 — o cache usa 644."""
+        name = cache_path(
+            Path("gado.webm"), 0, decoded_window_limit(645, 644),
+            0.15, 0.60, 640, config.MODEL_WEIGHTS,
+        ).name
+        self.assertEqual(name, "gado_f0_644_c0.15_i0.60_s640.npz")
+        # Janela cheia (sem EOF): mantém o pedido.
+        self.assertEqual(decoded_window_limit(150, 150), 150)
+
+
+class TestVignetteCut(unittest.TestCase):
+    def test_vignette_detection_on_synthetic_frames(self):
+        """T15: cartela clara e fundido a preto não são pasto; verde é pasto."""
+        pasture = np.full((64, 64, 3), (60, 140, 60), dtype=np.uint8)  # BGR verde
+        white = np.full((64, 64, 3), 255, dtype=np.uint8)  # cartela clara
+        black = np.zeros((64, 64, 3), dtype=np.uint8)  # fundido a preto
+        self.assertTrue(frame_is_pasture(pasture))
+        self.assertFalse(frame_is_pasture(white))
+        self.assertFalse(frame_is_pasture(black))
+
+        # Cauda sem pasto (amostras 60 e 90 ruins) → corta em 60 - 30 = 30.
+        sampled = [(0, True), (30, True), (60, False), (90, False)]
+        self.assertEqual(trailing_pasture_cut(sampled, 30, 2), 30)
+        # Termina em pasto → sem corte; trecho de 1 amostra → sem corte.
+        self.assertIsNone(trailing_pasture_cut([(0, True), (30, True)], 30, 2))
+        self.assertIsNone(trailing_pasture_cut([(0, True), (30, False)], 30, 2))
 
 
 class TestEndFrameCut(unittest.TestCase):

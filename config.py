@@ -125,6 +125,18 @@ STATIC_TRACK_MIN_FRAMES = 100  # só descarta IDs que viveram pelo menos isso
 # começa no frame 492 e o logo gerava 3 IDs confirmados falsos (validação 05/11).
 END_FRAME = None
 
+# Recorte automático de vinheta (T15, opt-in via --auto-end-frame).
+# Amostra 1 frame a cada VIGNETTE_SAMPLE_EVERY e classifica pasto x não-pasto:
+# cartela clara = brilho médio alto com pouco verde em excesso (ExG = 2G-R-B);
+# fundido a preto = brilho médio quase nulo. Só a cauda do vídeo é cortada,
+# e um --end-frame explícito sempre tem prioridade sobre a sugestão.
+AUTO_END_FRAME = False
+VIGNETTE_SAMPLE_EVERY = 30
+VIGNETTE_BRIGHTNESS_MIN = 170.0  # brilho médio >= isso é claro demais p/ pasto
+VIGNETTE_GREEN_EXCESS_MAX = 12.0  # ExG médio <= isso é pouco verde (inclui branco)
+VIGNETTE_DARKNESS_MAX = 25.0  # brilho médio <= isso é fundido a preto
+VIGNETTE_MIN_TRAILING = 2  # amostras ruins seguidas no fim para sugerir o corte
+
 # Modo LineZone (Opcional - útil quando o voo é puramente retilíneo em funis/porteiras)
 ENABLE_LINEZONE = False
 
