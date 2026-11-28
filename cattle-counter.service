@@ -1,0 +1,13 @@
+[Unit]
+Description=Contador aereo de bovinos (interface web)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/eduardo/Área de trabalho/Projetos/Cattle-counter
+ExecStart="/home/eduardo/Área de trabalho/Projetos/Cattle-counter/.venv/bin/python" -m streamlit run app.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -7,4 +7,4 @@ if [ ! -x ".venv/bin/python" ]; then
     exit 1
 fi
 
-.venv/bin/python -m streamlit run app.py --server.port 8501
+.venv/bin/python -m streamlit run app.py

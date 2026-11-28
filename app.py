@@ -69,6 +69,10 @@ if not Path(config.MODEL_WEIGHTS).exists():
              "Baixe os pesos antes de processar (ver README).")
     st.stop()
 
+anterior = st.session_state.get("relatorio")
+if anterior and anterior.get("video_nome") != arquivo.name:
+    del st.session_state["relatorio"]
+
 if st.button("Processar vídeo", type="primary"):
     params = PipelineParams(
         enable_linezone=linezone, use_slicing=slicing,
@@ -85,6 +89,7 @@ if st.button("Processar vídeo", type="primary"):
         slot_quadro = st.empty()
         slot_total = st.empty()
         slot_info = st.empty()
+        st.caption("No quadro por frame (ao vivo)")
         slot_graf = st.empty()
 
     serie_ativos = []
@@ -107,40 +112,51 @@ if st.button("Processar vídeo", type="primary"):
         barra.progress(evento["frame_idx"] / max(1, evento["total_frames"]))
     barra.progress(1.0)
 
+    resumo = build_summary(resultado, arquivo.name, Path(config.MODEL_WEIGHTS).name, modo)
+    grafico = make_chart(resultado.history, resumo["quartis"], base.with_name(base.name + "_grafico.png"))
+    miniaturas = extract_thumbnails(saida_mp4, resumo["quartis"])
+    st.session_state["relatorio"] = {
+        "video_nome": arquivo.name,
+        "resumo": resumo,
+        "grafico": str(grafico),
+        "miniaturas": miniaturas,
+        "csv": str(save_csv(resultado.history, base.with_name(base.name + "_historico.csv"))),
+        "json": str(save_json(resumo, base.with_name(base.name + "_resumo.json"))),
+        "pdf": str(save_pdf(resumo, grafico, miniaturas,
+                            base.with_name(base.name + "_relatorio.pdf"))),
+        "video": str(saida_mp4),
+    }
+
+if "relatorio" in st.session_state:
+    rel = st.session_state["relatorio"]
+    resumo = rel["resumo"]
     st.divider()
     st.header("Relatório da análise")
-    resumo = build_summary(resultado, arquivo.name, Path(config.MODEL_WEIGHTS).name, modo)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total confirmado", resumo["total_confirmado"])
     c2.metric("IDs criados", resumo["ids_criados"])
     c3.metric("Fragmentação", resumo["fragmentacao"])
     c4.metric("FPS médio", resumo["fps_medio"])
 
-    grafico = make_chart(resultado.history, resumo["quartis"], base.with_name(base.name + "_grafico.png"))
-    miniaturas = extract_thumbnails(saida_mp4, resumo["quartis"])
-    csv_path = save_csv(resultado.history, base.with_name(base.name + "_historico.csv"))
-    json_path = save_json(resumo, base.with_name(base.name + "_resumo.json"))
-    pdf_path = save_pdf(resumo, grafico, miniaturas, base.with_name(base.name + "_relatorio.pdf"))
-
     st.subheader("Contagem por quartil do vídeo")
     st.table([{k: q[k] for k in ("rotulo", "frame_ini", "frame_fim", "novos_confirmados", "pico_ativos", "media_ativos")}
               for q in resumo["quartis"]])
-    st.image(str(grafico), caption="Bovinos visíveis por frame, com as divisórias dos quartis",
+    st.image(rel["grafico"], caption="Bovinos visíveis por frame, com as divisórias dos quartis",
              use_container_width=True)
-    if miniaturas:
-        cols = st.columns(len(miniaturas))
-        for col, caminho, q in zip(cols, miniaturas, resumo["quartis"]):
+    if rel["miniaturas"]:
+        cols = st.columns(len(rel["miniaturas"]))
+        for col, caminho, q in zip(cols, rel["miniaturas"], resumo["quartis"]):
             col.image(caminho, caption=f"{q['rotulo']}: {q['novos_confirmados']} novos",
                       use_container_width=True)
 
     d1, d2, d3, d4 = st.columns(4)
-    d1.download_button("Baixar vídeo anotado", data=saida_mp4.read_bytes(),
-                       file_name=saida_mp4.name, mime="video/mp4")
-    d2.download_button("Baixar relatório PDF", data=pdf_path.read_bytes(),
-                       file_name=pdf_path.name, mime="application/pdf")
-    d3.download_button("Baixar histórico CSV", data=csv_path.read_bytes(),
-                       file_name=csv_path.name, mime="text/csv")
-    d4.download_button("Baixar resumo JSON", data=json_path.read_bytes(),
-                       file_name=json_path.name, mime="application/json")
+    d1.download_button("Baixar vídeo anotado", data=Path(rel["video"]).read_bytes(),
+                       file_name=Path(rel["video"]).name, mime="video/mp4")
+    d2.download_button("Baixar relatório PDF", data=Path(rel["pdf"]).read_bytes(),
+                       file_name=Path(rel["pdf"]).name, mime="application/pdf")
+    d3.download_button("Baixar histórico CSV", data=Path(rel["csv"]).read_bytes(),
+                       file_name=Path(rel["csv"]).name, mime="text/csv")
+    d4.download_button("Baixar resumo JSON", data=Path(rel["json"]).read_bytes(),
+                       file_name=Path(rel["json"]).name, mime="application/json")
     fixos = ", ".join(map(str, resumo["descartados_fixos"])) or "nenhum"
     st.caption(f"Descartados como objeto fixo na tela: {fixos}.")
