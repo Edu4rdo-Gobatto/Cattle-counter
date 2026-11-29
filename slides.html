@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador Aéreo de Bovinos — Apresentação</title>
+<style>
+  :root{
+    --bg:#0e1a12; --panel:#16241b; --ink:#f2f5f0; --mut:#a9bfae;
+    --green:#4caf6d; --amber:#ffa726; --line:#2a3d31; --card:#1b2c21;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  body{overflow:hidden}
+  .deck{height:100vh;width:100vw;position:relative}
+  section.slide{display:none;height:100vh;width:100vw;padding:6vh 7vw;overflow:auto}
+  section.slide.active{display:block}
+  h1{font-size:3.2rem;margin:.2em 0;color:#fff}
+  h2{font-size:2rem;margin:.2em 0 .6em;color:var(--green)}
+  p,li{font-size:1.25rem;line-height:1.55}
+  .sub{color:var(--mut);font-size:1.3rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:1.05rem}
+  th,td{border:1px solid var(--line);padding:.5em .7em;text-align:left}
+  th{background:var(--card);color:var(--green)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .kpi{display:flex;gap:1.2rem;flex-wrap:wrap;margin:1em 0}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:.9em 1.3em;min-width:11rem}
+  .kpi b{display:block;font-size:2rem;color:#fff}
+  .kpi.neg b{color:#ff8a80}.kpi.pos b{color:var(--green)}
+  .kpi span{color:var(--mut);font-size:1rem}
+  img.fig{max-width:100%;max-height:52vh;border:1px solid var(--line);border-radius:8px}
+  .cap{color:var(--mut);font-size:1rem;margin-top:.4em}
+  code{background:#0a120d;border:1px solid var(--line);border-radius:6px;
+    padding:.1em .4em;font-size:1.05rem}
+  .foot{position:fixed;bottom:1.2vh;right:2vw;color:var(--mut);font-size:1rem}
+  .hint{position:fixed;bottom:1.2vh;left:2vw;color:var(--mut);font-size:1rem}
+  .tag{display:inline-block;background:var(--card);border:1px solid var(--green);
+    color:var(--green);border-radius:20px;padding:.15em .8em;font-size:1rem;margin:.15em .2em}
+  @media print{
+    body{overflow:visible}
+    .deck{height:auto}
+    section.slide{display:block;height:auto;page-break-after:always}
+    .foot,.hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 CAPA -->
+<section class="slide active">
+  <p class="sub">Sistemas de Informação · Visão computacional aplicada ao agro</p>
+  <h1>🐄 Contador aéreo de bovinos</h1>
+  <p class="sub">YOLO + ByteTrack + filtro de persistência — do vídeo do drone ao total do rebanho.</p>
+  <div class="kpi">
+    <div class="pos"><b>+5%</b><span>melhor erro (video-3, 85 bois)</span></div>
+    <div><b>−25% a +29%</b><span>faixa medida em 3 vídeos com GT humana</span></div>
+    <div><b>22/22</b><span>testes automatizados passando</span></div>
+  </div>
+  <p><em>“Contar gado no pasto é manual e sujeito a erro. Nosso sistema recebe o vídeo do drone e devolve o vídeo anotado com cada animal numerado e o total na tela.”</em></p>
+</section>
+
+<!-- 2 PIPELINE -->
+<section class="slide">
+  <h2>Como funciona — 5 etapas</h2>
+  <table>
+    <tr><th>Etapa</th><th>O que acontece</th><th>Onde está</th></tr>
+    <tr><td>1. Leitura</td><td>Um quadro por vez (sem estourar a RAM)</td><td><code>pipeline.py</code></td></tr>
+    <tr><td>2. Identificação</td><td>YOLO devolve caixas + confiança (classe <code>cow</code>)</td><td><code>src/detector.py</code></td></tr>
+    <tr><td>3. Rastreamento</td><td>ByteTrack liga quadros e dá um ID fixo por animal</td><td><code>src/tracker.py</code></td></tr>
+    <tr><td>4. Contagem</td><td>ID confirmado após <b>15 quadros consecutivos</b></td><td><code>src/counter.py</code></td></tr>
+    <tr><td>5. Desenho</td><td>Caixas, rastros, HUD e vídeo anotado</td><td><code>pipeline.py</code> + app web</td></tr>
+  </table>
+  <p class="sub">Regra de ouro: parâmetros só em <code>src/config.py</code> · zero rotulagem manual (pesos prontos).</p>
+</section>
+
+<!-- 3 MODELO -->
+<section class="slide">
+  <h2>Transfer learning — por que não treinar do zero?</h2>
+  <p>Poucas imagens + domínio específico = <em>overfitting</em>. Reaproveitamos um YOLOv11 já treinado em gado aéreo e concentramos o esforço em tracking + contagem.</p>
+  <table>
+    <tr><th>Modelo</th><th class="num">P</th><th class="num">R</th><th class="num">mAP50</th><th>Erro nos vídeos</th></tr>
+    <tr><td>Base <code>yolo11ft.pt</code> ✅ adotado</td><td class="num">0,22</td><td class="num">0,14</td><td class="num">0,06</td><td>+29% · −25% · <b>+5%</b></td></tr>
+    <tr><td>Fine-tune A</td><td class="num">0,76</td><td class="num">0,61</td><td class="num">0,65</td><td>−100% · −90% · −94% ❌</td></tr>
+    <tr><td>Fine-tune A+B (pseudo-rótulos)</td><td class="num">0,73</td><td class="num">0,61</td><td class="num">0,64</td><td>+29% · −60% · −45% ❌</td></tr>
+  </table>
+  <p><span class="tag">Achado</span> mAP alto no dataset público <b>não</b> garante transferência para o vídeo — por isso a decisão usa o erro de contagem, não só o mAP.</p>
+</section>
+
+<!-- 4 TRACKING -->
+<section class="slide">
+  <h2>Por que ByteTrack e não contar caixas?</h2>
+  <p>O mesmo boi aparece em centenas de quadros — somar caixas contaria cada animal centenas de vezes. O ByteTrack dá <b>um ID por animal</b> (filtro de Kalman + buffer de 45 frames p/ oclusão) e o filtro de persistência descarta ruído:</p>
+  <div class="kpi">
+    <div><b>15 quadros</b><span>consecutivos para confirmar (~0,5 s)</span></div>
+    <div><b>45 quadros</b><span>guardado sob árvore/sombra (~1,5 s)</span></div>
+    <div><b>≤10 px / ≥100f</b><span>descarta marca d’água fixa na tela</span></div>
+    <div><b>1,0× caixa</b><span>teto anti-salto de ID (T5, medido)</span></div>
+  </div>
+  <p class="sub">Calibração do matching 0,70 → 0,90 derrubou a fragmentação de 3,30 para 1,42 no rebanho denso.</p>
+</section>
+
+<!-- 5 VALIDAÇÃO -->
+<section class="slide">
+  <h2>Validação com referência humana — 3 vídeos</h2>
+  <table>
+    <tr><th>Vídeo</th><th>GT humana</th><th>Base (conf / IDs / frag)</th><th>Erro</th></tr>
+    <tr><td><code>gado.webm</code> 644f, oblíquo denso</td><td>100 distintos</td><td>129 / 184 / 1,43</td><td><b>+29%</b></td></tr>
+    <tr><td><code>video-1.mp4</code> 468f, esparso</td><td>20 distintos</td><td>15 / 26 / 1,73</td><td><b>−25%</b></td></tr>
+    <tr><td><code>video-3.mp4</code> 282f, nadir denso</td><td>85 distintos</td><td>89 / 96 / <b>1,08</b></td><td><b>+5%</b></td></tr>
+  </table>
+  <p>Ferramentas próprias: <code>validate.py report</code> (fragmentação por ID) + <code>tune.py</code> (grid sobre detecções cacheadas, sem rerodar o YOLO). Resultado = estimativa honesta, não contagem exata.</p>
+</section>
+
+<!-- 6 CURVAS -->
+<section class="slide">
+  <h2>Treinos A e A+B — o que as curvas contam</h2>
+  <div class="grid2">
+    <div><img class="fig" src="validation/results-a-training.png" alt="Curva de treino A"><p class="cap">Fine-tune A: converge no dataset público (mAP50 0,65).</p></div>
+    <div><img class="fig" src="validation/results-ab-training.png" alt="Curva de treino A+B"><p class="cap">A+B com pseudo-rótulos: mAP50 0,64 — e nenhum dos dois transfere para o vídeo.</p></div>
+  </div>
+</section>
+
+<!-- 7 VISUAL -->
+<section class="slide">
+  <h2>Olho no rebanho — nadir denso</h2>
+  <img class="fig" src="validation/video-3_f00040.png" alt="Quadro anotado do video-3">
+  <p class="cap"><code>video-3.mp4</code> frame 40: 92 detecções, referência humana 84 bois — erro de +5%, o melhor ponto da faixa.</p>
+</section>
+
+<!-- 8 LIMITAÇÕES -->
+<section class="slide">
+  <h2>Limitações (medidas, não achismo)</h2>
+  <ul>
+    <li><b>Denso funde caixas:</b> 2–6 bois viram 1 caixa; muito bicho fica sem caixa.</li>
+    <li><b>SAHI duplica:</b> nos frames de 12 e 47 bois devolveu 46 e 124 caixas — segue desligado.</li>
+    <li><b>imgsz 960 empata</b> com 640 e custa ~2× — segue 640.</li>
+    <li><b>Fine-tunes não transferiram:</b> A −100%/−90%/−94%; A+B +29%/−60%/−45%.</li>
+  </ul>
+  <p class="sub">Próximos estruturais (estacionados com justificativa): CMC/BoT-SORT só se a fragmentação voltar a ser o gargalo; migração de tracker só na <code>supervision</code> 0.31+.</p>
+</section>
+
+<!-- 9 DEMO -->
+<section class="slide">
+  <h2>Demonstração ao vivo</h2>
+  <p><code>./run.sh</code> &nbsp;·&nbsp; espaço pausa, <b>F</b> tela cheia, <b>Q</b> sai</p>
+  <p><code>python main.py --input gado.webm --output resultado.mp4 --show</code></p>
+  <p><code>python -m unittest test_pipeline -v</code> &nbsp;→&nbsp; 22/22 ✅</p>
+  <p class="sub">Plano B: vídeo anotado pronto, caso o PC da sala não tenha o ambiente. O primeiro quadro demora alguns segundos (carrega o modelo) — é normal.</p>
+  <p class="sub">Interface web alternativa: <code>./run_app.sh</code> → relatório em PDF por quartis.</p>
+</section>
+
+<!-- 10 FECHAMENTO -->
+<section class="slide">
+  <h2>Fechamento</h2>
+  <ul>
+    <li>Transfer learning no lugar certo: modelo pronto + esforço em tracking e contagem.</li>
+    <li>Validação honesta: 3 vídeos com GT humana, faixa <b>−25% a +29%</b>.</li>
+    <li>Código modular (<code>src/</code>), 22 testes, parâmetros num lugar só.</li>
+    <li>Resultado negativo também é resultado: mAP público ≠ contagem no campo.</li>
+  </ul>
+  <p><b>Obrigado!</b> Perguntas?</p>
+  <p class="sub">Backup: “Por que 15 quadros?” (0,5 s: filtra ruído sem perder passagem) · “E a árvore?” (ID guardado 45 quadros) · “Roda em tempo real?” (~5 FPS na CPU; pós-voo basta).</p>
+</section>
+
+</div>
+<p class="hint">← → navegar · F tela cheia · P imprimir/PDF</p>
+<p class="foot"><span id="pg">1 / 10</span></p>
+<script>
+(function(){
+  var slides=document.querySelectorAll('section.slide'),i=0;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '){show(i+1);e.preventDefault()}
+    else if(e.key==='ArrowLeft'){show(i-1);e.preventDefault()}
+    else if(e.key==='Home'){show(0)} else if(e.key==='End'){show(slides.length-1)}
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+      else{document.exitFullscreen&&document.exitFullscreen()}
+    }
+    else if(e.key==='p'||e.key==='P'){window.print()}
+  });
+  document.querySelector('.deck').addEventListener('click',function(){show(i+1)});
+  show(0);
+})();
+</script>
+</body>
+</html>
