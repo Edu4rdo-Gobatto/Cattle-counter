@@ -76,14 +76,18 @@ def make_chart(history: List[Dict[str, int]], quartiles: List[Dict], dest: Path)
     ativos = [h["active"] for h in history]
     confirmados = [h["confirmed"] for h in history]
     fig, ax = plt.subplots(figsize=(10, 3.2))
-    ax.plot(frames, ativos, color=VERDE_CAMPO, linewidth=1.2, label="No quadro")
-    ax.plot(frames, confirmados, color=AMBAR, linewidth=1.0, linestyle="--", label="Confirmados (acum.)")
+    ax.plot(frames, ativos, color=VERDE_CAMPO, linewidth=1.2, label="No quadro (bois/frame)")
+    ax.plot(frames, confirmados, color=AMBAR, linewidth=1.0, linestyle="--", label="Confirmados acumulado (bois)")
     for q in quartiles[1:]:
-        ax.axvline(q["frame_ini"], color=CINZA_SOLO, linewidth=0.8, linestyle=":")
-    ax.set_xlabel("Frame")
-    ax.set_ylabel("Bovinos")
+        ax.axvline(q["frame_ini"], color=CINZA_SOLO, linewidth=0.8, linestyle=":",
+                   label=f"{q['rotulo']} inicia no frame {q['frame_ini']}")
+    ax.set_xlabel("Frame (n)")
+    ax.set_ylabel("Bovinos (n)")
     ax.set_title("Bovinos visíveis por frame (pico indica lotação máxima)")
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    ax.grid(True, alpha=0.2, linestyle="--")
+    fig.text(0.99, 0.01, "Linhas pontilhadas: início de cada quartil (Q2–Q4).",
+             ha="right", va="bottom", fontsize=7, color=CINZA_SOLO)
     fig.tight_layout()
     fig.savefig(dest, dpi=130)
     plt.close(fig)
@@ -115,7 +119,7 @@ def save_csv(history: List[Dict[str, int]], dest: Path) -> Path:
     """Histórico frame a frame para conferência na banca."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     with open(dest, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["frame", "active", "confirmed"])
+        writer = csv.DictWriter(f, fieldnames=["frame", "active", "confirmed"], extrasaction="ignore")
         writer.writeheader()
         writer.writerows(history)
     return dest
@@ -127,6 +131,20 @@ def save_json(summary: Dict, dest: Path) -> Path:
     return dest
 
 
+def _pdf_fonts(pdf) -> str:
+    """Registra DejaVu (Unicode) se existir; devolve a família a usar."""
+    reg = Path(config.REPORT_FONT_REGULAR)
+    bold = Path(config.REPORT_FONT_BOLD)
+    try:
+        if reg.exists():
+            pdf.add_font("DejaVu", "", str(reg))
+            pdf.add_font("DejaVu", "B", str(bold if bold.exists() else reg))
+            return "DejaVu"
+    except Exception:
+        pass
+    return "Helvetica"
+
+
 def save_pdf(summary: Dict, chart_png: Path, thumbs: List[str], dest: Path) -> Path:
     """PDF de 1-2 páginas: capa com totais, tabela dos quartis, gráfico e miniaturas."""
     from fpdf import FPDF
@@ -134,19 +152,20 @@ def save_pdf(summary: Dict, chart_png: Path, thumbs: List[str], dest: Path) -> P
     dest.parent.mkdir(parents=True, exist_ok=True)
     pdf = FPDF(format="A4")
     pdf.set_auto_page_break(True, margin=18)
+    fam = _pdf_fonts(pdf)
     pdf.add_page()
-    pdf.set_font("Helvetica", "B", 18)
+    pdf.set_font(fam, "B", 18)
     pdf.cell(0, 10, "Contagem aérea de bovinos - relatório", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 10)
+    pdf.set_font(fam, "", 10)
     pdf.cell(0, 6, f"Vídeo: {summary['video']}   |   Modelo: {summary['modelo']}   |   Modo: {summary['modo']}",
              new_x="LMARGIN", new_y="NEXT")
     pdf.cell(0, 6, f"Frames: {summary['frames']}   Tempo: {summary['tempo_s']}s   FPS médio: {summary['fps_medio']}",
              new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
 
-    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_font(fam, "B", 13)
     pdf.cell(0, 8, f"Total confirmado: {summary['total_confirmado']} bovinos", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 10)
+    pdf.set_font(fam, "", 10)
     pdf.cell(0, 6, f"IDs criados: {summary['ids_criados']}   Fragmentação: {summary['fragmentacao']}   "
              f"Confirmados brutos: {summary['confirmados_brutos']}",
              new_x="LMARGIN", new_y="NEXT")
@@ -157,14 +176,15 @@ def save_pdf(summary: Dict, chart_png: Path, thumbs: List[str], dest: Path) -> P
                  new_x="LMARGIN", new_y="NEXT")
     pdf.ln(2)
 
-    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_font(fam, "B", 12)
     pdf.cell(0, 8, "Contagem por quartil do vídeo", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "B", 9)
-    cols = [("Quartil", 22), ("Frames", 38), ("Novos", 22), ("Pico", 22), ("Média", 22)]
+    pdf.set_font(fam, "B", 9)
+    cols = [("Quartil", 24), ("Frames (ini-fim)", 44), ("Novos (bois)", 30),
+            ("Pico (bois)", 28), ("Média (bois/f)", 30)]
     for titulo, larg in cols:
         pdf.cell(larg, 7, titulo, border=1)
     pdf.ln()
-    pdf.set_font("Helvetica", "", 9)
+    pdf.set_font(fam, "", 9)
     for q in summary["quartis"]:
         pdf.cell(cols[0][1], 7, q["rotulo"], border=1)
         pdf.cell(cols[1][1], 7, f"{q['frame_ini']}-{q['frame_fim']}", border=1)
@@ -175,15 +195,15 @@ def save_pdf(summary: Dict, chart_png: Path, thumbs: List[str], dest: Path) -> P
     pdf.ln(2)
 
     if Path(chart_png).exists():
-        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_font(fam, "B", 12)
         pdf.cell(0, 8, "Evolução da contagem", new_x="LMARGIN", new_y="NEXT")
         pdf.image(str(chart_png), w=175)
         pdf.ln(2)
 
     if thumbs:
-        pdf.set_font("Helvetica", "B", 12)
+        pdf.set_font(fam, "B", 12)
         pdf.cell(0, 8, "Amostra de cada quartil (frame central)", new_x="LMARGIN", new_y="NEXT")
-        pdf.set_font("Helvetica", "", 9)
+        pdf.set_font(fam, "", 9)
         for caminho, q in zip(thumbs, summary["quartis"]):
             if pdf.get_y() > 235:
                 pdf.add_page()

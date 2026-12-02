@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador Aéreo de Bovinos — Deck novo</title>
+<style>
+  :root{
+    --bg:#0e1a12; --panel:#16241b; --ink:#f2f5f0; --mut:#a9bfae;
+    --green:#4caf6d; --amber:#ffa726; --line:#2a3d31; --card:#1b2c21;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  body{overflow:auto}
+  .deck{min-height:100vh;width:100vw;position:relative}
+  section.slide{display:none;min-height:100vh;width:100vw;padding:6vh 7vw;overflow:auto}
+  section.slide.active{display:block}
+  h1{font-size:3rem;margin:.2em 0;color:#fff}
+  h2{font-size:1.9rem;margin:.2em 0 .6em;color:var(--green)}
+  p,li{font-size:1.2rem;line-height:1.55}
+  .sub{color:var(--mut);font-size:1.2rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:1rem}
+  th,td{border:1px solid var(--line);padding:.5em .7em;text-align:left;vertical-align:top}
+  th{background:var(--card);color:var(--green)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kpi{display:flex;gap:1.2rem;flex-wrap:wrap;margin:1em 0}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:.9em 1.3em;min-width:11rem}
+  .kpi b{display:block;font-size:1.9rem;color:#fff}
+  .kpi span{color:var(--mut);font-size:.95rem}
+  img.fig{max-width:100%;max-height:46vh;border:1px solid var(--line);border-radius:8px;background:#000}
+  .cap{color:var(--mut);font-size:.95rem;margin-top:.4em}
+  code{background:#0a120d;border:1px solid var(--line);border-radius:6px;
+    padding:.1em .4em;font-size:1rem}
+  ol.tight li,ul.tight li{margin:.3em 0}
+  .foot{position:fixed;bottom:1.2vh;right:2vw;color:var(--mut);font-size:1rem}
+  .hint{position:fixed;bottom:1.2vh;left:2vw;color:var(--mut);font-size:1rem}
+  .tag{display:inline-block;background:var(--card);border:1px solid var(--green);
+    color:var(--green);border-radius:20px;padding:.15em .8em;font-size:1rem;margin:.15em .2em}
+  .warn{border:1px solid var(--amber);border-radius:8px;padding:.6em .9em;margin:.8em 0;color:var(--amber);font-size:1.05rem}
+  .notes{margin-top:1.2em;border:1px dashed var(--line);border-radius:8px;padding:.6em .9em;background:#101b14}
+  .notes summary{cursor:pointer;color:var(--amber);font-size:1rem}
+  .notes p{font-size:1rem;color:var(--mut)}
+  .timer{position:fixed;top:1vh;right:2vw;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:.3em .7em;font-size:1rem;color:var(--ink)}
+  .timer button{background:var(--green);border:none;border-radius:6px;color:#06240f;
+    font-weight:700;margin-left:.5em;cursor:pointer;padding:.15em .6em}
+  @media print{
+    body{overflow:visible}
+    .deck{height:auto}
+    section.slide{display:block;height:auto;page-break-after:always}
+    .foot,.hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="timer">⏱ <span id="clock">5:00</span><button id="tbtn" type="button">iniciar</button></div>
+<div class="deck">
+
+<!-- 1 CAPA -->
+<section class="slide active">
+  <p class="sub">Sistemas de Informação · Visão computacional aplicada ao agro</p>
+  <h1>🐄 Contador aéreo de bovinos</h1>
+  <p class="sub">YOLO + ByteTrack + filtro de persistência — do vídeo do drone ao total do rebanho.</p>
+  <div class="kpi">
+    <div><b>−25% a +29%</b><span>faixa de erro em 3 vídeos com GT humana</span></div>
+    <div><b>22/22</b><span>testes automatizados passando</span></div>
+    <div><b>+5%</b><span>melhor ponto (video-3, 85 bois)</span></div>
+  </div>
+  <p><em>“Contar gado no pasto é manual e sujeito a erro. Recebemos o vídeo do drone e devolvemos o vídeo anotado com cada animal numerado e o total na tela — uma estimativa honesta, não contagem exata.”</em></p>
+  <details class="notes"><summary>Notas do apresentador (30s)</summary><p>Abrir pelo problema do campo. Apontar a faixa −25% a +29% e os 22/22. Não prometer exatidão.</p></details>
+</section>
+
+<!-- 2 TIMELINE -->
+<section class="slide">
+  <h2>Linha do tempo — 02/11 → 01/12</h2>
+  <table>
+    <tr><th>Data</th><th>O que mudou</th><th>Efeito medido</th></tr>
+    <tr><td>02/11</td><td>Troca COCO <code>yolov8n</code> por <code>models/yolo11ft.pt</code> YOLOv11 gado aéreo</td><td>Denso 2,3 → 18,9 det/frame</td></tr>
+    <tr><td>04/11</td><td>Gargalo era tracker: <code>MINIMUM_MATCHING_THRESHOLD</code> 0,70 → 0,90</td><td>Frag 3,30 → 1,42 no denso</td></tr>
+    <tr><td>05/11</td><td>Validação com <code>--end-frame</code>, trava anti-salto e vinheta</td><td>Protocolo documentado</td></tr>
+    <tr><td>18/11</td><td>GT humana <code>validation/ground_truth.json</code> + <code>conf</code> 0,25 → 0,15 + filtro fixo 10px/100f</td><td>Base calibrada no vídeo</td></tr>
+    <tr><td>27/11</td><td>Fine-tune A no Colab T4, 30 épocas, <code>freeze=10</code></td><td>mAP50 0,061 → 0,652 no teste, −100% no vídeo</td></tr>
+    <tr><td>28/11</td><td>A+B com 362 pseudo-caixas de 22 frames; GT <code>video-3.mp4</code> 85</td><td>+29%/−60%/−45%; decisão manter base; faixa −25% a +29%</td></tr>
+    <tr><td>01/12</td><td>Review aprova plano B em <code>reports/</code></td><td><code>unittest</code> 22/22</td></tr>
+  </table>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Passar rápido: cada data resolveu um gargalo medido. O ponto é 27–28/11: mAP alto não virou campo.</p></details>
+</section>
+
+<!-- 3 PIPELINE -->
+<section class="slide">
+  <h2>Pipeline — 5 etapas</h2>
+  <table>
+    <tr><th>Etapa</th><th>O que acontece</th><th>Onde está</th></tr>
+    <tr><td>1. Leitura</td><td>Um quadro por vez via OpenCV, sem estourar a RAM</td><td><code>pipeline.py</code> / <code>main.py</code> <code>cap.read()</code></td></tr>
+    <tr><td>2. Identificação</td><td>YOLO devolve caixas + confiança, classe <code>cow</code></td><td><code>src/detector.py</code></td></tr>
+    <tr><td>3. Rastreamento</td><td>ByteTrack liga quadros, ID fixo por animal; buffer 45f p/ oclusão</td><td><code>src/tracker.py</code></td></tr>
+    <tr><td>4. Contagem</td><td>ID confirmado após <b>15 quadros consecutivos</b>; conjunto de IDs</td><td><code>src/counter.py</code></td></tr>
+    <tr><td>5. Desenho</td><td>Caixas, rastros, HUD e vídeo anotado</td><td><code>pipeline.py</code> + app web</td></tr>
+  </table>
+  <p class="sub">Regra de ouro: parâmetros só em <code>src/config.py</code> · zero rotulagem manual, pesos prontos. Conf 0,15 · IoU 0,60 · matching 0,90 · 15f confirma · 45f guarda · 10px/100f descarta fixo.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Enfatizar: contamos IDs, não caixas — o mesmo boi aparece em centenas de quadros.</p></details>
+</section>
+
+<!-- 4 TREINO COLAB -->
+<section class="slide">
+  <h2>Treino no Colab — passo a passo</h2>
+  <p class="sub">Fonte: <code>notebooks/treino_colab.ipynb</code> · sem trocar <code>MODEL_WEIGHTS</code> (segue <code>models/yolo11ft.pt</code>).</p>
+  <ol class="tight">
+    <li><code>git clone Cattle-counter</code> + <code>curl yolo11ft.pt</code> para <code>models/</code></li>
+    <li><code>pip install ultralytics supervision opencv-python tqdm datasets pillow</code></li>
+    <li><code>python download_dataset.py</code> → <code>Francesco/aerial-cows</code> 1084/299/340, CC BY 4.0</li>
+    <li><code>yolo val model=models/yolo11ft.pt data=.../data.yaml split=test imgsz=640</code> — linha antes: P 0,216 / R 0,143 / mAP50 0,061</li>
+    <li><code>python train.py --data .../data.yaml --name a</code> — 30 épocas, imgsz 640, batch 16, <code>freeze=10</code>, <code>patience=10</code>, <code>seed=0</code></li>
+    <li><code>yolo val model=runs/train/a/weights/best.pt ...</code> — linha depois: A P 0,760 / R 0,607 / mAP50 0,652</li>
+    <li>A+B opcional: <code>python pseudo_label.py --input gado.webm</code> (conf ≥ 0,5) + <code>train.py --name ab --pseudodata data/aerial-cows-ab.yaml</code> → P 0,731 / R 0,613 / mAP50 0,637</li>
+    <li>Traz <code>best.pt</code> → <code>models/best_a.pt</code> e <code>results.png</code> → <code>validation/</code></li>
+  </ol>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Falar o fluxo sem abrir o notebook: dataset público → val antes → treina A → val depois → A+B só com pseudo. Decisão usa erro no vídeo, não só mAP.</p></details>
+</section>
+
+<!-- 5 GRÁFICOS -->
+<section class="slide">
+  <h2>Como ler os gráficos — A vs A+B</h2>
+  <p class="sub"><code>results.png</code>: loss desce = aprende; precision/recall/mAP sobem e estabilizam = bom. PR no canto superior-direito = bom nos dois. F1 alto e largo = robusto. Diagonal forte em <code>cow</code> = acerta.</p>
+  <div class="grid2">
+    <div><img class="fig" src="validation/results-a-training.png" alt="Curva de treino A" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/results-a-training.png não encontrado.</p>'"><p class="cap">A real do Colab 27/11: converge no público (mAP50 0,652).</p></div>
+    <div><img class="fig" src="validation/results-ab-training.png" alt="Curva de treino A+B" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/results-ab-training.png não encontrado.</p>'"><p class="cap">A+B real 28/11: mAP50 0,637 — nenhum transfere para o vídeo.</p></div>
+  </div>
+  <div class="grid2">
+    <div><img class="fig" src="runs/detect/val-3/BoxPR_curve.png" alt="PR val-3 modelo A" onerror="this.outerHTML='<p class=cap>Imagem indisponível: runs/detect/val-3/BoxPR_curve.png não encontrado.</p>'"><p class="cap">PR val-3 (validação local do A).</p></div>
+    <div><img class="fig" src="runs/detect/val-4/BoxPR_curve.png" alt="PR val-4 modelo A+B" onerror="this.outerHTML='<p class=cap>Imagem indisponível: runs/detect/val-4/BoxPR_curve.png não encontrado.</p>'"><p class="cap">PR val-4 (validação local do A+B).</p></div>
+  </div>
+  <div class="grid2">
+    <div><img class="fig" src="runs/detect/val-3/confusion_matrix.png" alt="Confusão val-3" onerror="this.outerHTML='<p class=cap>Imagem indisponível: runs/detect/val-3/confusion_matrix.png não encontrado.</p>'"><p class="cap">Confusão val-3.</p></div>
+    <div><img class="fig" src="runs/detect/val-4/confusion_matrix.png" alt="Confusão val-4" onerror="this.outerHTML='<p class=cap>Imagem indisponível: runs/detect/val-4/confusion_matrix.png não encontrado.</p>'"><p class="cap">Confusão val-4.</p></div>
+  </div>
+  <p class="warn">Nunca usar <code>runs/train/a/*.png</code> de 01/12 como prova: é smoke de 1 época (<code>epochs:1 batch:2</code> em <code>runs/train/a/args.yaml</code>).</p>
+  <p class="sub">Regra do projeto: gráfico bom no público NÃO basta — A tinha mAP50 0,65 e zerou no vídeo. Quem decide é <code>tune.py --model</code> com erro vs GT 100/20/85.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Resultado negativo também é resultado. Apontar: curva bonita no dataset, contagem zerada no campo.</p></details>
+</section>
+
+<!-- 6 VALIDAÇÃO -->
+<section class="slide">
+  <h2>Validação com GT humana — 3 vídeos</h2>
+  <p class="sub">Fonte: <code>validation/ground_truth.json</code> · base <code>yolo11ft.pt</code>, conf 0,15, matching 0,90.</p>
+  <table>
+    <tr><th>Vídeo</th><th>GT humana</th><th>Base (confirmados / IDs / frag)</th><th>Erro</th></tr>
+    <tr><td><code>gado.webm</code> 644f, oblíquo denso</td><td>100 distintos; 18→38, 67→12, 147→47</td><td class="num">129 / 184 / 1,43</td><td><b>+29%</b></td></tr>
+    <tr><td><code>video-1.mp4</code> 468f, esparso</td><td>20 distintos; 27→13, 121→12, 438→12</td><td class="num">15 / 26 / 1,73</td><td><b>−25%</b></td></tr>
+    <tr><td><code>video-3.mp4</code> 282f, nadir denso</td><td>85 distintos; 40→84, 87→84, 252→85</td><td class="num">89 / 96 / 1,08</td><td><b>+5%</b></td></tr>
+  </table>
+  <p class="sub">Fine-tune A: −100% / −90% / −94% · A+B: +29% / −60% / −45%. Ferramentas: <code>validate.py report</code> (frag por ID) + <code>tune.py</code> (grid em detecções cacheadas).</p>
+  <div><img class="fig" src="validation/video-3_f00040.png" alt="Quadro video-3 frame 40" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/video-3_f00040.png não encontrado.</p>'"><p class="cap"><code>video-3.mp4</code> frame 40: referência 84 bois — melhor ponto +5%.</p></div>
+  <details class="notes"><summary>Notas do apresentador (1 min)</summary><p>Ler devagar: gado 129/184, video-1 15/26, video-3 89/96. Frisar a faixa −25% a +29%.</p></details>
+</section>
+
+<!-- 7 LIMITAÇÕES -->
+<section class="slide">
+  <h2>Limitações medidas</h2>
+  <ul class="tight">
+    <li><b>Denso funde caixas:</b> 2–6 bois viram 1 caixa; muito bicho fica sem caixa.</li>
+    <li><b>SAHI duplica:</b> nos frames 38/12/47 devolveu 43/46/124 caixas — segue desligado (~10× mais lento).</li>
+    <li><b>imgsz 960 empata</b> com 640 e custa ~2× — segue 640.</li>
+    <li><b>Fine-tunes não transferiram:</b> A −100%/−90%/−94%; A+B +29%/−60%/−45%.</li>
+    <li><b>Faixa vale nos 3 vídeos,</b> não como garantia geral; trocar modelo só com ganho no vídeo.</li>
+  </ul>
+  <p class="sub">Estacionados com justificativa: CMC/BoT-SORT só se frag voltar a ser gargalo; migração de tracker só na <code>supervision</code> 0.31+.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Admitir limites com números economiza perguntas difíceis.</p></details>
+</section>
+
+<!-- 8 DEMO -->
+<section class="slide">
+  <h2>Demonstração ao vivo</h2>
+  <p><code>./run.sh</code> &nbsp;·&nbsp; espaço pausa, <b>F</b> tela cheia, <b>Q</b> sai</p>
+  <p><code>python main.py --input gado.webm --output resultado.mp4 --show</code></p>
+  <p><code>python -m unittest test_pipeline -v</code> &nbsp;→&nbsp; 22/22 ✅</p>
+  <p class="sub">Grade rápida: <code>python tune.py --input gado.webm --end-frame 644 --matchings 0.90</code> → 129/184/1,43 · <code>video-1.mp4 --end-frame 468</code> → 15/26/1,73 · <code>video-3.mp4 --end-frame 282</code> → 89/96/1,08.</p>
+  <p class="sub">HUD: NO QUADRO agora · TOTAL CONFIRMADO após 15 quadros consecutivos. 1º quadro demora (carrega modelo), ~5 FPS na CPU é normal.</p>
+  <details class="notes"><summary>Notas do apresentador (2 min)</summary><p>Não fazer upload ao vivo como plano principal. Se sobrar tempo, 1 clique em Processar. Avisar da demora do 1º quadro.</p></details>
+</section>
+
+<!-- 9 PLANO B -->
+<section class="slide">
+  <h2>Plano B — se a sala falhar</h2>
+  <p>Vídeos anotados + PDFs prontos em <code>reports/</code>, fora do git — levar em pendrive, abrir no Chrome.</p>
+  <ul class="tight">
+    <li><code>reports/demo_curto_anotado.mp4</code> + <code>demo_curto_relatorio.pdf</code></li>
+    <li><code>reports/*_anotado.mp4</code> + <code>*_relatorio.pdf</code> por vídeo</li>
+    <li>Não fazer upload ao vivo como plano principal</li>
+  </ul>
+  <p class="sub">Interface web alternativa: <code>./run_app.sh</code> → relatório em PDF por quartis.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Deixar o mp4 do plano B já aberto em aba. Falhou? Troca de aba, sem improviso.</p></details>
+</section>
+
+<!-- 10 FECHAMENTO -->
+<section class="slide">
+  <h2>Fechamento</h2>
+  <ul class="tight">
+    <li>Transfer learning no lugar certo: modelo pronto + esforço em tracking e contagem.</li>
+    <li>Validação honesta: 3 vídeos com GT humana, faixa <b>−25% a +29%</b>.</li>
+    <li>Código modular (<code>src/</code>), 22 testes, parâmetros num lugar só.</li>
+    <li>Resultado negativo também é resultado: mAP público ≠ contagem no campo.</li>
+  </ul>
+  <p><b>Obrigado!</b> Perguntas?</p>
+  <p class="sub">Backup: “Por que 15 quadros?” (0,5 s: filtra ruído) · “E a árvore?” (ID guardado 45 quadros) · “Tempo real?” (~5 FPS na CPU; pós-voo basta).</p>
+  <details class="notes"><summary>Notas do apresentador (30s)</summary><p>Fechar no trio: transfer certo, validação honesta, código modular. Agradecer e abrir perguntas.</p></details>
+</section>
+
+</div>
+<p class="hint">← → ou espaço navegar · F tela cheia · P imprimir/PDF</p>
+<p class="foot"><span id="pg">1 / 10</span></p>
+<script>
+(function(){
+  var slides=document.querySelectorAll('section.slide'),i=0;
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
+    try{window.scrollTo(0,0)}catch(e){}
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '){show(i+1);e.preventDefault()}
+    else if(e.key==='ArrowLeft'){show(i-1);e.preventDefault()}
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+      else{document.exitFullscreen&&document.exitFullscreen()}
+    }
+    else if(e.key==='p'||e.key==='P'){window.print()}
+  });
+  show(0);
+  var total=300,left=total,timer=null,clock=document.getElementById('clock'),btn=document.getElementById('tbtn');
+  function tick(){left-=1;if(left<0){left=0;clearInterval(timer);timer=null;btn.textContent='reiniciar'}
+    var m=Math.floor(left/60),s=left%60;clock.textContent=m+':'+(s<10?'0':'')+s}
+  btn.addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;btn.textContent='iniciar'}
+    else{if(left<=0){left=total}timer=setInterval(tick,1000);btn.textContent='pausar'}
+  });
+})();
+</script>
+</body>
+</html>

@@ -185,6 +185,31 @@ FRAME_STRIDE_FAST = 2
 QUARTILES = 4
 REPORT_THUMB_WIDTH = 480
 
+# Interface web — robustez da demo (só UI, sem tocar na contagem).
+APP_PREVIEW_EVERY = 5  # mostra 1 preview a cada N frames (evita travar o navegador)
+APP_CHART_EVERY = 30  # atualiza o gráfico a cada N frames
+APP_CHUNK_BYTES = 1024 * 1024  # escrita do upload em blocos de 1 MB
+APP_PREVIEW_HEIGHT = 480  # altura fixa do preview (evita pulo de layout)
+APP_SAMPLE_VIDEO = "gado.webm"  # vídeo exemplo curto para o estado vazio
+APP_ESTIMATE_CAPTION = "Estimativa, faixa medida −25% a +29% em 3 vídeos com GT humana"
+
+# HUD — apresentação (só desenho, sem tocar na contagem).
+HUD_ENABLED = True  # False esconde o painel (modo retrátil)
+HUD_COMPACT = True  # True usa fontes e margens menores (não cobre bois em 1080x1920)
+
+# Saída de vídeo — compatibilidade com o <video> do Chrome (só embalagem).
+VIDEO_H264_CRF = 23  # qualidade da conversão H.264 (menor = melhor e maior)
+VIDEO_H264_PRESET = "veryfast"  # velocidade da conversão ffmpeg
+VIDEO_H264_FALLBACK_KEEP_RAW = False  # False apaga o mp4v após converter para H.264
+
+# Relatório PDF — fonte Unicode (só apresentação, sem tocar na contagem).
+REPORT_FONT_REGULAR = "/usr/share/fonts/TTF/DejaVuSans.ttf"
+REPORT_FONT_BOLD = "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
+
+# Plano B offline — demo curta pronta (só embalagem).
+DEMO_CLIP_NAME = "demo_curto_anotado.mp4"
+DEMO_PDF_NAME = "demo_curto_relatorio.pdf"
+
 # Treinamento e fine-tuning (docs/PLANO-TREINAMENTO.md).
 # Todos os parâmetros do `train.py` e do `pseudo_label.py` ficam aqui (regra 6:
 # caminhos e parâmetros só no config.py). Nada de fine-tuning muda o pipeline

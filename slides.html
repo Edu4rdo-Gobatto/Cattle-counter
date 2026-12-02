@@ -12,9 +12,9 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-  body{overflow:hidden}
-  .deck{height:100vh;width:100vw;position:relative}
-  section.slide{display:none;height:100vh;width:100vw;padding:6vh 7vw;overflow:auto}
+  body{overflow:auto}
+  .deck{min-height:100vh;width:100vw;position:relative}
+  section.slide{display:none;min-height:100vh;width:100vw;padding:6vh 7vw;overflow:auto}
   section.slide.active{display:block}
   h1{font-size:3.2rem;margin:.2em 0;color:#fff}
   h2{font-size:2rem;margin:.2em 0 .6em;color:var(--green)}
@@ -39,6 +39,13 @@
   .hint{position:fixed;bottom:1.2vh;left:2vw;color:var(--mut);font-size:1rem}
   .tag{display:inline-block;background:var(--card);border:1px solid var(--green);
     color:var(--green);border-radius:20px;padding:.15em .8em;font-size:1rem;margin:.15em .2em}
+  .notes{margin-top:1.2em;border:1px dashed var(--line);border-radius:8px;padding:.6em .9em;background:#101b14}
+  .notes summary{cursor:pointer;color:var(--amber);font-size:1rem}
+  .notes p{font-size:1rem;color:var(--mut)}
+  .timer{position:fixed;top:1vh;right:2vw;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:.3em .7em;font-size:1rem;color:var(--ink)}
+  .timer button{background:var(--green);border:none;border-radius:6px;color:#06240f;
+    font-weight:700;margin-left:.5em;cursor:pointer;padding:.15em .6em}
   @media print{
     body{overflow:visible}
     .deck{height:auto}
@@ -48,6 +55,7 @@
 </style>
 </head>
 <body>
+<div class="timer">⏱ <span id="clock">5:00</span><button id="tbtn" type="button">iniciar</button></div>
 <div class="deck">
 
 <!-- 1 CAPA -->
@@ -61,6 +69,7 @@
     <div><b>22/22</b><span>testes automatizados passando</span></div>
   </div>
   <p><em>“Contar gado no pasto é manual e sujeito a erro. Nosso sistema recebe o vídeo do drone e devolve o vídeo anotado com cada animal numerado e o total na tela.”</em></p>
+  <details class="notes"><summary>Notas do apresentador (30s)</summary><p>Abrir com o problema do campo; não prometer exatidão — é estimativa (−25% a +29%). Apontar os 3 números do topo.</p></details>
 </section>
 
 <!-- 2 PIPELINE -->
@@ -75,6 +84,7 @@
     <tr><td>5. Desenho</td><td>Caixas, rastros, HUD e vídeo anotado</td><td><code>pipeline.py</code> + app web</td></tr>
   </table>
   <p class="sub">Regra de ouro: parâmetros só em <code>src/config.py</code> · zero rotulagem manual (pesos prontos).</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Passar rápido pelas 5 etapas; reforçar que a contagem usa IDs, não caixas.</p></details>
 </section>
 
 <!-- 3 MODELO -->
@@ -88,6 +98,7 @@
     <tr><td>Fine-tune A+B (pseudo-rótulos)</td><td class="num">0,73</td><td class="num">0,61</td><td class="num">0,64</td><td>+29% · −60% · −45% ❌</td></tr>
   </table>
   <p><span class="tag">Achado</span> mAP alto no dataset público <b>não</b> garante transferência para o vídeo — por isso a decisão usa o erro de contagem, não só o mAP.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Enfatizar: trocar de modelo só com ganho no vídeo, não só no mAP.</p></details>
 </section>
 
 <!-- 4 TRACKING -->
@@ -101,6 +112,7 @@
     <div><b>1,0× caixa</b><span>teto anti-salto de ID (T5, medido)</span></div>
   </div>
   <p class="sub">Calibração do matching 0,70 → 0,90 derrubou a fragmentação de 3,30 para 1,42 no rebanho denso.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Se perguntarem “por que não somar caixas?”, responder: o mesmo boi aparece em centenas de quadros.</p></details>
 </section>
 
 <!-- 5 VALIDAÇÃO -->
@@ -113,22 +125,25 @@
     <tr><td><code>video-3.mp4</code> 282f, nadir denso</td><td>85 distintos</td><td>89 / 96 / <b>1,08</b></td><td><b>+5%</b></td></tr>
   </table>
   <p>Ferramentas próprias: <code>validate.py report</code> (fragmentação por ID) + <code>tune.py</code> (grid sobre detecções cacheadas, sem rerodar o YOLO). Resultado = estimativa honesta, não contagem exata.</p>
+  <details class="notes"><summary>Notas do apresentador (1 min)</summary><p>Ler a tabela devagar: gado 129/184, video-1 15/26, video-3 89/96. Frisar a faixa −25% a +29%.</p></details>
 </section>
 
 <!-- 6 CURVAS -->
 <section class="slide">
   <h2>Treinos A e A+B — o que as curvas contam</h2>
   <div class="grid2">
-    <div><img class="fig" src="validation/results-a-training.png" alt="Curva de treino A"><p class="cap">Fine-tune A: converge no dataset público (mAP50 0,65).</p></div>
-    <div><img class="fig" src="validation/results-ab-training.png" alt="Curva de treino A+B"><p class="cap">A+B com pseudo-rótulos: mAP50 0,64 — e nenhum dos dois transfere para o vídeo.</p></div>
+    <div><img class="fig" src="validation/results-a-training.png" alt="Curva de treino A" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/results-a-training.png não encontrado.</p>'"><p class="cap">Fine-tune A: converge no dataset público (mAP50 0,65).</p></div>
+    <div><img class="fig" src="validation/results-ab-training.png" alt="Curva de treino A+B" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/results-ab-training.png não encontrado.</p>'"><p class="cap">A+B com pseudo-rótulos: mAP50 0,64 — e nenhum dos dois transfere para o vídeo.</p></div>
   </div>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Resultado negativo também é resultado: mAP público não vira contagem no campo.</p></details>
 </section>
 
 <!-- 7 VISUAL -->
 <section class="slide">
   <h2>Olho no rebanho — nadir denso</h2>
-  <img class="fig" src="validation/video-3_f00040.png" alt="Quadro anotado do video-3">
+  <img class="fig" src="validation/video-3_f00040.png" alt="Quadro anotado do video-3" onerror="this.outerHTML='<p class=cap>Imagem indisponível: validation/video-3_f00040.png não encontrado.</p>'">
   <p class="cap"><code>video-3.mp4</code> frame 40: 92 detecções, referência humana 84 bois — erro de +5%, o melhor ponto da faixa.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Apontar um boi numerado e o HUD com o total.</p></details>
 </section>
 
 <!-- 8 LIMITAÇÕES -->
@@ -141,6 +156,7 @@
     <li><b>Fine-tunes não transferiram:</b> A −100%/−90%/−94%; A+B +29%/−60%/−45%.</li>
   </ul>
   <p class="sub">Próximos estruturais (estacionados com justificativa): CMC/BoT-SORT só se a fragmentação voltar a ser o gargalo; migração de tracker só na <code>supervision</code> 0.31+.</p>
+  <details class="notes"><summary>Notas do apresentador</summary><p>Admitir limites com números economiza perguntas difíceis.</p></details>
 </section>
 
 <!-- 9 DEMO -->
@@ -149,8 +165,9 @@
   <p><code>./run.sh</code> &nbsp;·&nbsp; espaço pausa, <b>F</b> tela cheia, <b>Q</b> sai</p>
   <p><code>python main.py --input gado.webm --output resultado.mp4 --show</code></p>
   <p><code>python -m unittest test_pipeline -v</code> &nbsp;→&nbsp; 22/22 ✅</p>
-  <p class="sub">Plano B: vídeo anotado pronto, caso o PC da sala não tenha o ambiente. O primeiro quadro demora alguns segundos (carrega o modelo) — é normal.</p>
+  <p class="sub">Plano B: vídeo anotado pronto em <code>reports/demo_curto_anotado.mp4</code>, caso o PC da sala não tenha o ambiente. O primeiro quadro demora alguns segundos (carrega o modelo) — é normal.</p>
   <p class="sub">Interface web alternativa: <code>./run_app.sh</code> → relatório em PDF por quartis.</p>
+  <details class="notes"><summary>Notas do apresentador (2 min)</summary><p>Não rodar o upload ao vivo como plano principal. Abrir o mp4 pronto no Chrome; se sobrar tempo, mostrar 1 clique em Processar. Avisar sobre a demora do primeiro quadro.</p></details>
 </section>
 
 <!-- 10 FECHAMENTO -->
@@ -164,10 +181,11 @@
   </ul>
   <p><b>Obrigado!</b> Perguntas?</p>
   <p class="sub">Backup: “Por que 15 quadros?” (0,5 s: filtra ruído sem perder passagem) · “E a árvore?” (ID guardado 45 quadros) · “Roda em tempo real?” (~5 FPS na CPU; pós-voo basta).</p>
+  <details class="notes"><summary>Notas do apresentador (30s)</summary><p>Fechar no trio: transfer learning certo, validação honesta, código modular. Agradecer e abrir perguntas.</p></details>
 </section>
 
 </div>
-<p class="hint">← → navegar · F tela cheia · P imprimir/PDF</p>
+<p class="hint">← → ou espaço navegar · F tela cheia · P imprimir/PDF</p>
 <p class="foot"><span id="pg">1 / 10</span></p>
 <script>
 (function(){
@@ -176,19 +194,25 @@
     i=Math.max(0,Math.min(slides.length-1,n));
     slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
     document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
+    try{window.scrollTo(0,0)}catch(e){}
   }
   document.addEventListener('keydown',function(e){
     if(e.key==='ArrowRight'||e.key===' '){show(i+1);e.preventDefault()}
     else if(e.key==='ArrowLeft'){show(i-1);e.preventDefault()}
-    else if(e.key==='Home'){show(0)} else if(e.key==='End'){show(slides.length-1)}
     else if(e.key==='f'||e.key==='F'){
       if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
       else{document.exitFullscreen&&document.exitFullscreen()}
     }
     else if(e.key==='p'||e.key==='P'){window.print()}
   });
-  document.querySelector('.deck').addEventListener('click',function(){show(i+1)});
   show(0);
+  var total=300,left=total,timer=null,clock=document.getElementById('clock'),btn=document.getElementById('tbtn');
+  function tick(){left-=1;if(left<0){left=0;clearInterval(timer);timer=null;btn.textContent='reiniciar'}
+    var m=Math.floor(left/60),s=left%60;clock.textContent=m+':'+(s<10?'0':'')+s}
+  btn.addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;btn.textContent='iniciar'}
+    else{if(left<=0){left=total}timer=setInterval(tick,1000);btn.textContent='pausar'}
+  });
 })();
 </script>
 </body>

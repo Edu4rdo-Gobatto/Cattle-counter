@@ -6,6 +6,8 @@ detecção YOLO -> ByteTrack -> CattleCounter -> anotação -> gravação.
 
 from dataclasses import dataclass, field
 from pathlib import Path
+import shutil
+import subprocess
 import time
 from typing import Dict, Iterator, List, Optional
 
@@ -23,6 +25,41 @@ from src.counter import CattleCounter
 HudItem = tuple
 
 
+def convert_to_h264(video_path: Path) -> bool:
+    """Converte o mp4 (mp4v) para H.264 (avc1) para tocar no <video> do Chrome.
+
+    Só embalagem: não muda nenhum frame anotado. Devolve True se converteu.
+    """
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        return False
+    if not video_path.exists() or video_path.suffix.lower() != ".mp4":
+        return False
+    tmp = video_path.with_name(video_path.stem + "_h264.mp4")
+    try:
+        proc = subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-i", str(video_path),
+             "-c:v", "libx264", "-pix_fmt", "yuv420p",
+             "-crf", str(config.VIDEO_H264_CRF),
+             "-preset", str(config.VIDEO_H264_PRESET),
+             "-movflags", "+faststart", str(tmp)],
+            capture_output=True, text=True, timeout=600,
+        )
+    except Exception:
+        return False
+    if proc.returncode != 0 or not tmp.exists() or tmp.stat().st_size == 0:
+        try:
+            tmp.unlink(missing_ok=True)
+        except Exception:
+            pass
+        return False
+    try:
+        tmp.replace(video_path)
+    except Exception:
+        return False
+    return True
+
+
 def draw_hud(
     frame: np.ndarray,
     counts: Dict[str, int],
@@ -30,15 +67,28 @@ def draw_hud(
     total_frames: int,
     current_fps: float,
     enable_linezone: bool,
+    hud_enabled: Optional[bool] = None,
+    compact: Optional[bool] = None,
 ) -> np.ndarray:
-    """Painel superior translúcido com telemetria; quebra linha em vídeo estreito."""
+    """Painel superior translúcido com telemetria; quebra linha em vídeo estreito.
+
+    hud_enabled=False devolve o frame sem desenho (modo retrátil).
+    compact=True usa fontes e margens menores (não cobre bois em 1080x1920).
+    """
+    if hud_enabled is None:
+        hud_enabled = bool(config.HUD_ENABLED)
+    if not hud_enabled:
+        return frame
+    if compact is None:
+        compact = bool(config.HUD_COMPACT)
     height, width = frame.shape[:2]
     font = cv2.FONT_HERSHEY_DUPLEX
 
-    ui = min(max(min(width, height) / 720.0, 0.6), 2.0)
-    margin = int(20 * ui)
-    gap_x = int(30 * ui)
-    gap_y = int(14 * ui)
+    base = min(width, height) / 720.0
+    ui = min(max(base, 0.6), 1.2 if compact else 2.0)
+    margin = int((12 if compact else 20) * ui)
+    gap_x = int((20 if compact else 30) * ui)
+    gap_y = int((10 if compact else 14) * ui)
 
     def item(text, scale, color, thick) -> HudItem:
         return (text, scale * ui, color, max(1, round(thick * ui)))
@@ -47,13 +97,13 @@ def draw_hud(
         (w, h), baseline = cv2.getTextSize(it[0], font, it[1], it[3])
         return w, h + baseline
 
-    title = item("MONITORAMENTO AEREO DE BOVINOS", 0.65, config.COLOR_TEXT, 1)
+    title = item("MONITORAMENTO AÉREO DE BOVINOS", 0.55 if compact else 0.65, config.COLOR_TEXT, 1)
     telemetry = item(
-        f"Frame: {current_frame}/{total_frames} | {current_fps:.1f} FPS", 0.55, (200, 200, 200), 1
+        f"Frame: {current_frame}/{total_frames} | {current_fps:.1f} FPS", 0.45 if compact else 0.55, (200, 200, 200), 1
     )
     metrics: List[HudItem] = [
-        item(f"NO QUADRO: {counts['active_in_frame']}", 0.85, config.COLOR_PRIMARY_HUD, 2),
-        item(f"TOTAL CONFIRMADO: {counts['confirmed_unique_total']}", 0.85, config.COLOR_ACCENT, 2),
+        item(f"NO QUADRO: {counts['active_in_frame']}", 0.70 if compact else 0.85, config.COLOR_PRIMARY_HUD, 2),
+        item(f"TOTAL CONFIRMADO: {counts['confirmed_unique_total']}", 0.70 if compact else 0.85, config.COLOR_ACCENT, 2),
     ]
     if enable_linezone:
         metrics.append(
@@ -114,6 +164,8 @@ class PipelineParams:
     end_frame: Optional[int] = config.END_FRAME
     frame_stride: int = config.FRAME_STRIDE_PRECISE
     preview_width: int = config.APP_PREVIEW_WIDTH
+    show_hud: bool = config.HUD_ENABLED
+    hud_compact: bool = config.HUD_COMPACT
 
 
 @dataclass
@@ -135,6 +187,7 @@ class PipelineResult:
     height: int = 0
     fps: float = 0.0
     history: List[Dict[str, int]] = field(default_factory=list)
+    h264_ok: bool = True  # False = conversão H.264 falhou (ex.: ffmpeg ausente)
 
 
 def _downscale(frame: np.ndarray, max_width: int) -> np.ndarray:
@@ -155,7 +208,9 @@ def stream_pipeline(
     """Gera eventos de progresso; o último evento é {"done": True, "result": ...}.
 
     Frames pulados pelo stride exibem o HUD com a última contagem, sem
-    tocar no tracker (a persistência conta frames processados).
+    tocar no tracker (a persistência conta frames processados). O histórico
+    marca esses frames com skipped=True (o gráfico/CSV ignora ou documenta).
+    A saída mp4 é convertida para H.264 (avc1) para tocar no Chrome.
     """
     if not input_path.exists():
         raise FileNotFoundError(f"Vídeo de entrada não encontrado em:\n{input_path}")
@@ -256,13 +311,16 @@ def stream_pipeline(
                 frame=annotated, counts=counts, current_frame=frame_idx,
                 total_frames=total_frames, current_fps=proc_fps,
                 enable_linezone=params.enable_linezone,
+                hud_enabled=params.show_hud, compact=params.hud_compact,
             )
             if writer is not None:
                 writer.write(annotated)
+            processed = ((frame_idx - 1) % stride == 0)
             history.append({
                 "frame": frame_idx,
                 "active": counts["active_in_frame"],
                 "confirmed": counts["confirmed_unique_total"],
+                "skipped": not processed,
             })
             progress.update(1)
             yield {
@@ -278,6 +336,17 @@ def stream_pipeline(
         cap.release()
         if writer is not None:
             writer.release()
+
+    h264_ok = True
+    if output_path is not None and writer is not None:
+        # mp4v não toca no Chrome: converte para H.264 sem mudar os frames.
+        try:
+            h264_ok = bool(convert_to_h264(Path(output_path)))
+        except Exception:
+            h264_ok = False
+        if not h264_ok:
+            print("[AVISO] Conversão H.264 falhou (ffmpeg ausente ou erro) — "
+                  "o mp4 pode não tocar no Chrome. Use o plano B em reports/.")
 
     total_time = time.time() - start_time
     static_ids = sorted(counter.static_track_ids())
@@ -301,5 +370,6 @@ def stream_pipeline(
             height=height,
             fps=fps,
             history=history,
+            h264_ok=h264_ok,
         ),
     }
